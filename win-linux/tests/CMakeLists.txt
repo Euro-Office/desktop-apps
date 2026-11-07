@@ -77,6 +77,12 @@ desktop_test(
     SCOPE   unit
 )
 
+desktop_test(
+    NAME    desktopeditors_filedialog_test
+    SOURCES ${CMAKE_CURRENT_LIST_DIR}/filedialog_test.cpp ${DESKTOP_TEST_MAIN}
+    LIBS    desktopeditors_core
+)
+
 # The suites below start a private D-Bus session bus (fakesecretservice.cpp)
 desktop_test(
     NAME    desktopeditors_credentialstore_test
