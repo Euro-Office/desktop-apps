@@ -242,6 +242,23 @@ if(NOT BUILD_XP AND UPDMODULE)
     include_directories(extras/update-daemon/src/classes)
 endif()
 
+# In-app updates through WinSparkle (core's winsparkle target). Enabled by
+# giving the appcast URL and the EdDSA public key its updates are signed with.
+set(EO_UPDATE_FEED_URL "" CACHE STRING "Appcast URL for in-app updates (Windows); empty disables them")
+set(EO_UPDATE_PUBLIC_KEY "" CACHE STRING "Base64 EdDSA public key the appcast's updates are signed with")
+if(WIN32 AND EO_UPDATE_FEED_URL)
+    if(NOT EO_UPDATE_PUBLIC_KEY)
+        message(FATAL_ERROR "EO_UPDATE_FEED_URL needs EO_UPDATE_PUBLIC_KEY")
+    endif()
+    if(UPDMODULE)
+        message(FATAL_ERROR "EO_UPDATE_FEED_URL and UPDMODULE are two different updaters; pick one")
+    endif()
+    set(EO_UPDATER ON)
+    add_definitions(-D_EO_UPDATER)
+    list(APPEND COMMON_HEADERS src/cwinsparkle.h)
+    list(APPEND COMMON_SOURCES src/cwinsparkle.cpp)
+endif()
+
 # 6. Platform Specific Logic
 if(WIN32)
     list(APPEND COMMON_SOURCES 
@@ -348,6 +365,13 @@ endif()
 add_executable(DesktopEditors ${COMMON_SOURCES} ${COMMON_HEADERS} ${RESOURCES})
 
 set_default_options(DesktopEditors) 
+
+if(EO_UPDATER)
+    target_link_libraries(DesktopEditors PRIVATE winsparkle)
+    set_property(SOURCE src/cwinsparkle.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+        "EO_UPDATE_FEED_URL=\"${EO_UPDATE_FEED_URL}\""
+        "EO_UPDATE_PUBLIC_KEY=\"${EO_UPDATE_PUBLIC_KEY}\"")
+endif()
 
 if(WIN32)
     # On Windows the editor ships as editors.exe; DesktopEditors.exe is the
@@ -548,6 +572,10 @@ install(TARGETS
     LIBRARY DESTINATION ${CMAKE_INSTALL_BINDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+
+if(EO_UPDATER)
+    install(FILES "$<TARGET_FILE:winsparkle>" DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()
 
 if(WIN32)
     install(TARGETS projicons RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
