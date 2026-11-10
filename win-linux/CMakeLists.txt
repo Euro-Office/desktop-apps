@@ -246,6 +246,7 @@ endif()
 # giving the appcast URL and the EdDSA public key its updates are signed with.
 set(EO_UPDATE_FEED_URL "" CACHE STRING "Appcast URL for in-app updates (Windows); empty disables them")
 set(EO_UPDATE_PUBLIC_KEY "" CACHE STRING "Base64 EdDSA public key the appcast's updates are signed with")
+set(EO_UPDATE_VERSION "" CACHE STRING "Version compared with the appcast's sparkle:version (default: FileVersion)")
 if(WIN32 AND EO_UPDATE_FEED_URL)
     if(NOT EO_UPDATE_PUBLIC_KEY)
         message(FATAL_ERROR "EO_UPDATE_FEED_URL needs EO_UPDATE_PUBLIC_KEY")
@@ -370,7 +371,8 @@ if(EO_UPDATER)
     target_link_libraries(DesktopEditors PRIVATE winsparkle)
     set_property(SOURCE src/cwinsparkle.cpp APPEND PROPERTY COMPILE_DEFINITIONS
         "EO_UPDATE_FEED_URL=\"${EO_UPDATE_FEED_URL}\""
-        "EO_UPDATE_PUBLIC_KEY=\"${EO_UPDATE_PUBLIC_KEY}\"")
+        "EO_UPDATE_PUBLIC_KEY=\"${EO_UPDATE_PUBLIC_KEY}\""
+        "EO_UPDATE_VERSION=L\"${EO_UPDATE_VERSION}\"")
 endif()
 
 if(WIN32)
