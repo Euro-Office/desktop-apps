@@ -1,3 +1,9 @@
+All the Product's GUI elements, including illustrations and icon sets, as
+well as technical writing content are licensed under the terms of the
+Creative Commons Attribution-ShareAlike 4.0 International.
+
+=======================================================================
+
 Attribution-ShareAlike 4.0 International
 
 =======================================================================
@@ -425,3 +431,4 @@ the avoidance of doubt, this paragraph does not form part of the
 public licenses.
 
 Creative Commons may be contacted at creativecommons.org.
+
