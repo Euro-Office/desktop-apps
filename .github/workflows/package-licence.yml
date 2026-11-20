@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'package/**'
+      - 'macos/Euro-Office.xcodeproj/project.pbxproj'
       - 'win-linux/src/version.h'
       - 'win-linux/extras/*/src/version.h'
       - '.github/workflows/package-licence.yml'
@@ -12,6 +13,7 @@ on:
       - main
     paths:
       - 'package/**'
+      - 'macos/Euro-Office.xcodeproj/project.pbxproj'
       - 'win-linux/src/version.h'
       - 'win-linux/extras/*/src/version.h'
       - '.github/workflows/package-licence.yml'

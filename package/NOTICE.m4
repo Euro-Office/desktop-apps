@@ -6,6 +6,9 @@ Ascensio System SIA. M4_COMPANY_NAME is not affiliated with, endorsed by, or
 sponsored by Ascensio System SIA. ONLYOFFICE is a trademark of Ascensio
 System SIA.
 
+The changes Euro-Office contributors made to the original software are
+listed, with their dates, in MODIFICATIONS.txt.
+
 This program is free software, licensed under the GNU Affero General Public
 License version 3 (AGPL-3.0-only), see the LICENSE file. Bundled third-party
 components and their licences are listed in 3DPARTYLICENSE.

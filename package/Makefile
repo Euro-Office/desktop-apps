@@ -76,6 +76,7 @@ LINUX_DEPS += build/main/usr/share/licenses/$(PACKAGE_NAME)/LICENSE
 LINUX_DEPS += build/main/usr/share/licenses/$(PACKAGE_NAME)/3DPARTYLICENSE
 LINUX_DEPS += build/main/usr/share/licenses/$(PACKAGE_NAME)/LICENSE-CC.txt
 LINUX_DEPS += build/main/usr/share/licenses/$(PACKAGE_NAME)/NOTICE
+LINUX_DEPS += build/main/usr/share/licenses/$(PACKAGE_NAME)/MODIFICATIONS.txt
 
 DEB_DEPS += $(CHANGELOG_DEB)
 DEB_DEPS += deb/build/debian/compat
@@ -222,8 +223,21 @@ build/main/usr/share/licenses/$(PACKAGE_NAME)/LICENSE : $(LICENSE_FILE)
 build/main/usr/share/licenses/$(PACKAGE_NAME)/3DPARTYLICENSE : $(BRANDING_DIR)/common/license/3dparty/3DPARTYLICENSE
 build/main/usr/share/licenses/$(PACKAGE_NAME)/LICENSE-CC.txt : $(CC_LICENSE_FILE)
 
-build/main/usr/share/licenses/$(PACKAGE_NAME)/NOTICE : NOTICE.m4
+# Records of the repos whose code the desktop bundle ships, in the
+# DesktopEditors checkout layout (SOURCE_ROOT is the superrepo root).
+SOURCE_ROOT ?= ../..
+MODIFICATIONS_PARTS ?= $(foreach repo,core sdkjs web-apps sdkjs-forms desktop-sdk desktop-apps,$(SOURCE_ROOT)/$(repo)/MODIFICATIONS.txt) $(SOURCE_ROOT)/MODIFICATIONS.txt
+# NOTICES_DIR: NOTICE and MODIFICATIONS.txt for the Windows and macOS payload.
+NOTICES_DIR ?= build/notices
+NOTICE_DIRS = build/main/usr/share/licenses/$(PACKAGE_NAME) $(NOTICES_DIR)
+
+notices : $(NOTICES_DIR)/NOTICE $(NOTICES_DIR)/MODIFICATIONS.txt
+
+$(addsuffix /NOTICE,$(NOTICE_DIRS)) : NOTICE.m4
 	mkdir -p $(@D) && m4 $(M4_PARAMS) $< > $@
+
+$(addsuffix /MODIFICATIONS.txt,$(NOTICE_DIRS)) : combine-modifications.sh $(MODIFICATIONS_PARTS)
+	mkdir -p $(@D) && ./combine-modifications.sh $(MODIFICATIONS_PARTS) > $@.tmp && mv $@.tmp $@
 
 build/main/usr/share/licenses/% :
 	install -m 644 -D $< $@
@@ -398,4 +412,4 @@ $(DESKTOP_FILES) :
 %/$(PACKAGE_NAME).spec : %/package.spec 
 	cp $< $@
 
-.PHONY : all clean deb rpm rpm-suse tar
+.PHONY : all clean deb rpm rpm-suse tar notices
