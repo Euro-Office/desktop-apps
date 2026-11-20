@@ -3,10 +3,11 @@
 # the Section 7(a) warranty term goes missing or the SPDX License fields of
 # the deb and rpm metadata regress, and checks that the Windows copyright
 # strings name Euro-Office contributors and that the deb and rpm ship a
-# NOTICE with the ONLYOFFICE origin notice.
+# NOTICE with the ONLYOFFICE origin notice, and checks the combined
+# MODIFICATIONS.txt and where the packages and installers ship it.
 set -eu
 cd "$(dirname "$0")/../.."
-make -C package deb/build/debian/copyright
+make -B -C package deb/build/debian/copyright
 copyright=package/deb/build/debian/copyright
 if grep -nE 'Product logo|7\(b\)|7\(e\)' "$copyright" package/common/license/*/*; then
   echo "::error::upstream additional terms are back in the shipped licence metadata"
@@ -32,3 +33,46 @@ for brand in 'Euro-Office' 'Nextcloud Office'; do
   tr -s ' \n' '  ' < "package/$notice" | grep -qF "$brand is based on the original ONLYOFFICE software developed by Ascensio System SIA. $brand is not affiliated with" \
     || { echo "::error::$brand NOTICE lacks the ONLYOFFICE origin notice"; exit 1; }
 done
+# NOTICE and debian/copyright point to MODIFICATIONS.txt, which combines the
+# records of the shipped repos; Linux packages get it next to NOTICE, the
+# Windows and macOS payload through the notices target.
+grep -qF 'MODIFICATIONS.txt' "package/$notice" || { echo "::error::NOTICE does not point to MODIFICATIONS.txt"; exit 1; }
+tr -s ' \n' '  ' < "$copyright" | grep -qF 'listed, with their dates, in MODIFICATIONS.txt' \
+  || { echo "::error::debian/copyright does not point to MODIFICATIONS.txt"; exit 1; }
+parts=$(mktemp -d)
+out=$(mktemp -d)
+trap 'rm -rf "$parts" "$out"' EXIT
+repos='core sdkjs web-apps sdkjs-forms desktop-sdk desktop-apps'
+record() { printf 'This program is based on the original ONLYOFFICE software developed by Ascensio System SIA.\nSee LICENSE for the licence terms.\n\nModifications to %s\nentry\n' "$1"; }
+for repo in $repos; do mkdir "$parts/$repo"; record "$repo" > "$parts/$repo/MODIFICATIONS.txt"; done
+record DesktopEditors > "$parts/MODIFICATIONS.txt"
+make -C package -n -W NOTICE.m4 build SOURCE_ROOT="$parts" | grep -q 'combine-modifications\.sh .* > build/main/usr/share/licenses/[^/]*/MODIFICATIONS\.txt\.tmp' \
+  || { echo "::error::MODIFICATIONS.txt is not part of the Linux package layout"; exit 1; }
+make -C package notices SOURCE_ROOT="$parts" NOTICES_DIR="$out"
+grep -qF 'MODIFICATIONS.txt' "$out/NOTICE" || { echo "::error::the notices target does not render NOTICE"; exit 1; }
+combined="$out/MODIFICATIONS.txt"
+[ "$(grep -c '^This program is based on the original ONLYOFFICE software' "$combined")" = 1 ] \
+  || { echo "::error::the combined MODIFICATIONS.txt does not have the preamble exactly once"; exit 1; }
+for repo in $repos DesktopEditors; do
+  [ "$(grep -cx "Modifications to $repo" "$combined")" = 1 ] \
+    || { echo "::error::the combined MODIFICATIONS.txt lacks one section for $repo"; exit 1; }
+done
+[ "$(grep -c '^Modifications to ' "$combined")" = 7 ] || { echo "::error::the combined MODIFICATIONS.txt has unexpected sections"; exit 1; }
+echo 'entry' > "$parts/desktop-sdk/MODIFICATIONS.txt"
+if make -B -C package notices SOURCE_ROOT="$parts" NOTICES_DIR="$out" >/dev/null 2>&1; then
+  echo "::error::combining MODIFICATIONS.txt succeeds with a part that has no section"
+  exit 1
+fi
+rm "$parts/desktop-sdk/MODIFICATIONS.txt"
+if make -B -C package notices SOURCE_ROOT="$parts" NOTICES_DIR="$out" >/dev/null 2>&1; then
+  echo "::error::combining MODIFICATIONS.txt succeeds with a missing part"
+  exit 1
+fi
+# The installers ship the whole payload root, where NOTICE and MODIFICATIONS.txt sit.
+grep -qF 'Source: "{#BUILD_DIR}\desktop\*"; DestDir: {app};' package/inno/common.iss \
+  || { echo "::error::the Inno installer no longer ships the payload root"; exit 1; }
+grep -qF '"NewSync APPDIR ..\$BuildDir\desktop ' package/make_advinst.ps1 \
+  || { echo "::error::the MSI no longer ships the payload root"; exit 1; }
+grep -qF 'cp -v \"${core_path}/NOTICE\" \"${core_path}/MODIFICATIONS.txt\" \"${contents_path}/Resources/\"' macos/Euro-Office.xcodeproj/project.pbxproj \
+  || { echo "::error::the macOS app does not copy NOTICE and MODIFICATIONS.txt into Contents/Resources"; exit 1; }
+echo "licence metadata OK"
