@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: Euro-Office contributors
+
+version = 1
+
+# The AGPL-3.0 licence text
+[[annotations]]
+path = [
+    "macos/Euro-Office/Resources/Euro-Office-arm/ga.lproj/EULA.html",
+    "macos/Euro-Office/Resources/Euro-Office-arm/lt.lproj/EULA.html",
+    "macos/Euro-Office/Resources/Euro-Office-arm/zh-Hant.lproj/EULA.html",
+]
+SPDX-FileCopyrightText = "2007 Free Software Foundation, Inc. <https://fsf.org/>"
+SPDX-License-Identifier = "LicenseRef-FSF-verbatim"
+
+# Google Toolbox for Mac
+[[annotations]]
+path = [
+    "macos/Euro-Office/Code/Extensions/GTMNSString+HTML.h",
+    "macos/Euro-Office/Code/Extensions/GTMNSString+HTML.m",
+]
+SPDX-FileCopyrightText = "2006-2008 Google Inc."
+SPDX-License-Identifier = "Apache-2.0"
+
+# Released under the New BSD License
+[[annotations]]
+path = [
+    "macos/Euro-Office/Code/Extensions/NSAlert+SynchronousSheet.h",
+    "macos/Euro-Office/Code/Extensions/NSAlert+SynchronousSheet.m",
+]
+SPDX-FileCopyrightText = "2011 Incredible Bee Ltd."
+SPDX-License-Identifier = "BSD-3-Clause"
+
+# Files that can't hold our notice (.ps1, .hcl, .cfg, .m4, .spec, .iss, bake Dockerfiles): unchanged upstream
+[[annotations]]
+path = [
+    "package/common/linux/NEWS.m4",
+    "package/common/linux/desktopeditors.desktop.m4",
+    "package/deb/template/changelog.m4",
+    "package/deb/template/package-help.install.m4",
+    "package/deb/template/package.install.m4",
+    "package/deb/template/postrm.m4",
+    "package/deb/template/rules.m4",
+    "package/rpm-suse/package.spec",
+    "package/rpm/package.spec",
+]
+SPDX-FileCopyrightText = "Ascensio System SIA"
+SPDX-License-Identifier = "AGPL-3.0-only"
+
+# Files that can't hold our notice (.ps1, .hcl, .cfg, .m4, .spec, .iss, bake Dockerfiles): upstream, changed by us
+[[annotations]]
+path = [
+    "package/branding.ps1",
+    "package/common/linux/ChangeLog.m4",
+    "package/common/linux/defines.m4",
+    "package/common/linux/desktopeditors.sh.m4",
+    "package/deb/template/control.m4",
+    "package/deb/template/copyright.m4",
+    "package/deb/template/package.dirs.m4",
+    "package/deb/template/package.links.m4",
+    "package/inno/_code.iss",
+    "package/inno/_messages.iss",
+    "package/inno/common.iss",
+    "package/inno/defines.iss",
+    "package/inno/help.iss",
+    "package/make.ps1",
+    "package/make_advinst.ps1",
+    "package/make_inno.ps1",
+    "package/make_zip.ps1",
+    "package/rpm-suse/requires.spec",
+    "package/rpm/common.spec",
+    "package/rpm/requires.spec",
+]
+SPDX-FileCopyrightText = ["Ascensio System SIA", "Euro-Office contributors"]
+SPDX-License-Identifier = "AGPL-3.0-only"
+
+# Files that can't hold our notice (.ps1, .hcl, .cfg, .m4, .spec, .iss, bake Dockerfiles): ours
+[[annotations]]
+path = [
+    ".docker/desktop-apps.bake.Dockerfile",
+    ".docker/desktop-js.bake.Dockerfile",
+    "package/NOTICE.m4",
+    "scripts/build.ps1",
+]
+SPDX-FileCopyrightText = "Euro-Office contributors"
+SPDX-License-Identifier = "AGPL-3.0-only"
