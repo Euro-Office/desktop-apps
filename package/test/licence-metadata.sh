@@ -1,18 +1,24 @@
 #!/usr/bin/env bash
-# Renders debian/copyright and fails if upstream additional terms come back,
-# the Section 7(a) warranty term goes missing or the SPDX License fields of
-# the deb and rpm metadata regress, and checks that the Windows copyright
-# strings name Euro-Office contributors and that the deb and rpm ship a
-# NOTICE with the ONLYOFFICE origin notice, and checks the combined
-# MODIFICATIONS.txt and where the packages and installers ship it.
+# Renders debian/copyright and fails if the dropped logo term comes back,
+# the 9.4 additional terms (7(a) warranty, 7(b) notices, 7(e) trademarks) go
+# missing or the SPDX License fields of the deb and rpm metadata regress, and
+# checks that the Windows copyright strings name Euro-Office contributors and
+# that the deb and rpm ship a NOTICE with the ONLYOFFICE origin notice, and
+# checks the combined MODIFICATIONS.txt and where the packages and installers
+# ship it.
 set -eu
 cd "$(dirname "$0")/../.."
 make -B -C package deb/build/debian/copyright
 copyright=package/deb/build/debian/copyright
-if grep -nE 'Product logo|7\(b\)|7\(e\)' "$copyright" package/common/license/*/*; then
-  echo "::error::upstream additional terms are back in the shipped licence metadata"
+if grep -nF 'Product logo' "$copyright" package/common/license/*/*; then
+  echo "::error::the dropped logo term is back in the shipped licence metadata"
   exit 1
 fi
+for f in "$copyright" package/common/license/opensource/LICENSE.txt; do
+  for term in 'Pursuant to Sections 4, 5, and 7(b) of the License, you must retain all' 'In accordance with Section 7(e) this License does not grant any rights to'; do
+    tr -s ' \n' '  ' < "$f" | grep -qF "$term" || { echo "::error::$f lacks the 9.4 term '$term'"; exit 1; }
+  done
+done
 for field in 'License: AGPL-3.0-only' 'License: CC-BY-SA-4.0' 'License: other'; do
   grep -qx "$field" "$copyright" || { echo "::error::debian/copyright lacks '$field'"; exit 1; }
 done
