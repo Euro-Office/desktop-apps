@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: Euro-Office contributors
+
 # Patches the macOS app's copyright/bundle-name text for the brand being
 # built, driven by the same COMPANY_NAME/PRODUCT_NAME values Windows/Linux's
 # CI matrix already uses. Run before xcodebuild.
