@@ -29,6 +29,15 @@ if tr -s ' \n' '  ' < "$copyright" | grep -qF -e 'Section 7(a)' -e 'warranty of 
   echo "::error::the old Section 7(a) warranty clause is back in debian/copyright"
   exit 1
 fi
+# Our logos get their own stanza after the CC BY-SA images one (the last
+# matching stanza wins), so Ascensio's CC BY-SA stanza no longer covers them.
+brand_stanza=$(awk -v f='*/icons/hicolor/*/apps/euro-office-desktopeditors.png' 'index($0, "Files: " f) == 1 { p = 1 } p && /^$/ { exit } p' "$copyright")
+cc_line=$(grep -n '^Files: \*.gif ' "$copyright" | cut -d: -f1)
+brand_line=$(grep -nF "Files: "'*/icons/hicolor/*/apps/euro-office-desktopeditors.png' "$copyright" | cut -d: -f1)
+[ -n "$brand_stanza" ] && [ "$brand_line" -gt "$cc_line" ] || { echo "::error::debian/copyright lacks the brand stanza after the CC BY-SA one"; exit 1; }
+for want in 'Copyright: Euro-Office contributors' '           Google LLC' 'License: AGPL-3.0-only AND Apache-2.0'; do
+  grep -qxF -e "$want" <<<"$brand_stanza" || { echo "::error::the brand stanza lacks '$want'"; exit 1; }
+done
 grep -q 'Version 3, 19 November 2007' "$copyright" || { echo "::error::AGPL text not inlined"; exit 1; }
 grep -q 'Attribution-ShareAlike 4.0 International' "$copyright" || { echo "::error::CC BY-SA text not inlined"; exit 1; }
 grep -qx 'License: AGPL-3.0-only AND CC-BY-SA-4.0' package/rpm/common.spec || { echo "::error::rpm License field regressed"; exit 1; }
