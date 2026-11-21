@@ -6,10 +6,10 @@
 # built, driven by the same COMPANY_NAME/PRODUCT_NAME values Windows/Linux's
 # CI matrix already uses. Run before xcodebuild.
 #
-# NSHumanReadableCopyright currently reads "Euro-Office was based on
-# ONLYOFFICE by Ascensio System SIA" (translated into 43 languages, company
-# name left untranslated per the established convention) - replace the
-# company-name token with --company-name.
+# NSHumanReadableCopyright reads "Euro-Office is based on the original
+# ONLYOFFICE software developed by Ascensio System SIA" (translated into 43
+# languages, company name left untranslated per the established convention)
+# - replace the company-name token with --company-name.
 #
 # CFBundleName is still the never-fixed "ONLYOFFICE" leftover in the locale
 # overrides - replace it with --product-name. Running this unconditionally
