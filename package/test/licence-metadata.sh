@@ -37,7 +37,8 @@ repos='core sdkjs web-apps sdkjs-forms desktop-sdk desktop-apps'
 record() { printf 'This program is based on the original ONLYOFFICE software developed by Ascensio System SIA.\nSee LICENSE for the licence terms.\n\nModifications to %s\nentry\n' "$1"; }
 for repo in $repos; do mkdir "$parts/$repo"; record "$repo" > "$parts/$repo/MODIFICATIONS.txt"; done
 record DesktopEditors > "$parts/MODIFICATIONS.txt"
-mkdir "$parts/core/LICENSES"
+mkdir -p "$parts/core/LICENSES" "$parts/core/Common/3dParty/cef"
+echo 'cef_version = "1.2.3+gabc+chromium-4.5.6"' > "$parts/core/Common/3dParty/cef/nc-build.py"
 echo '- boost (core list)' > "$parts/core/3DPARTY.md"
 echo 'core licence text' > "$parts/core/LICENSES/BSL-1.0.txt"
 # Brands of the DesktopEditors build matrix (COMPANY_NAME = PRODUCT_NAME there).
@@ -45,7 +46,7 @@ for brand in 'Euro-Office' 'Nextcloud Office'; do
   vars=("COMPANY_NAME=$brand" "PRODUCT_NAME=$brand")
   notice=$(make -C package -n -W NOTICE.m4 build SOURCE_ROOT="$parts" "${vars[@]}" | sed -n 's/.* > \(build\/.*\/NOTICE\)$/\1/p')
   [ -n "$notice" ] || { echo "::error::NOTICE is not part of the $brand package layout"; exit 1; }
-  make -B -C package "$notice" "${vars[@]}"
+  make -B -C package "$notice" SOURCE_ROOT="$parts" "${vars[@]}"
   tr -s ' \n' '  ' < "package/$notice" | grep -qF "$brand is based on the original ONLYOFFICE software developed by Ascensio System SIA. $brand is not affiliated with" \
     || { echo "::error::$brand NOTICE lacks the ONLYOFFICE origin notice"; exit 1; }
 done
@@ -116,9 +117,9 @@ if [ -f "$superrepo/build/macos/stage.sh" ]; then
     || { echo "::error::stage.sh does not copy NOTICE_FILES into the app"; exit 1; }
   lists+=("$superrepo/build/macos/stage.sh:^NOTICE_FILES=.*" "$superrepo/build/windows/build.ps1:^[[:space:]]*\$paths = .*")
   for f in desktop-composer packages; do
-    for src in 'core/3DPARTY.md /src/core/' 'core/LICENSES/ /src/core/LICENSES/'; do
+    for src in 'core/3DPARTY.md /src/core/' 'core/LICENSES/ /src/core/LICENSES/' 'core/Common/3dParty/cef/nc-build.py /src/core/Common/3dParty/cef/'; do
       grep -qxF "    COPY $src" "$superrepo/build/.docker/$f.bake.Dockerfile" \
-        || { echo "::error::$f.bake.Dockerfile does not copy $src for 3DPARTYLICENSE"; exit 1; }
+        || { echo "::error::$f.bake.Dockerfile does not copy $src for the licence files"; exit 1; }
     done
   done
 else
@@ -149,15 +150,14 @@ done
 # Written offer for the LGPL/MPL parts of libcef, for the CEF version core pins.
 offer='For these components we offer the complete corresponding source code on request to euro-office-team@proton.me, for no more than the cost of providing it. This offer is valid for at least three years after we last distribute this version.'
 tr -s ' \n' '  ' < "$out/NOTICE" | grep -qF "$offer" || { echo "::error::NOTICE lacks the written offer for the CEF components"; exit 1; }
-cef=$(tr -s ' \n' '  ' < "$out/NOTICE" | sed -n 's/.*Chromium Embedded Framework (CEF) \([^ ,]*\), based on Chromium \([^ ]*\)\. .*/\1+chromium-\2/p')
-[ -n "$cef" ] || { echo "::error::NOTICE does not name the CEF and Chromium version"; exit 1; }
-pin_file="$superrepo/core/Common/3dParty/cef/nc-build.py"
-if [ -f "$pin_file" ]; then
-  pin=$(sed -n 's/^cef_version = "\(.*\)"$/\1/p' "$pin_file")
-  [ "$pin" = "$cef" ] || { echo "::error::NOTICE names CEF $cef, core pins $pin"; exit 1; }
-else
-  echo "no core checkout at $superrepo, skipping the CEF version check"
+tr -s ' \n' '  ' < "$out/NOTICE" | grep -qF 'Chromium Embedded Framework (CEF) 1.2.3+gabc, based on Chromium 4.5.6.' \
+  || { echo "::error::NOTICE does not name the CEF and Chromium version of core's pin"; exit 1; }
+echo 'cef_version = None' > "$parts/core/Common/3dParty/cef/nc-build.py"
+if make -B -C package notices SOURCE_ROOT="$parts" NOTICES_DIR="$out" >/dev/null 2>&1; then
+  echo "::error::NOTICE renders without core's CEF version"
+  exit 1
 fi
+echo 'cef_version = "1.2.3+gabc+chromium-4.5.6"' > "$parts/core/Common/3dParty/cef/nc-build.py"
 if [ -f "$superrepo/desktop-sdk/ChromiumBasedEditors/lib/package_mac_helpers.sh" ]; then
   grep -qF "/CREDITS.html\" \"\${OUT_DIR}/$credits\"" "$superrepo/desktop-sdk/ChromiumBasedEditors/lib/package_mac_helpers.sh" \
     || { echo "::error::the macOS staging dir does not get $credits"; exit 1; }
