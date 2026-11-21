@@ -9,7 +9,8 @@ Files: *
 Copyright: (c) Copyright Ascensio System SIA, 2009-M4_CURRENT_YEAR
            (c) Copyright Euro-Office contributors, M4_CONTRIBUTORS_YEARS
 Comment: Bundled third-party components are listed with their licences in
- 3DPARTYLICENSE.
+ 3DPARTYLICENSE, the Chromium components of the embedded browser (CEF) in
+ LICENSES.chromium.html.
  .
  In accordance with Section 7(a) of the GNU AGPL its Section 15 shall
  be amended to the effect that Ascensio System SIA expressly excludes the

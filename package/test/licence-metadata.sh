@@ -143,7 +143,7 @@ grep -qE "^install -m 644 -D /.*/desktopeditors/$credits build/main/usr/share/li
   || { echo "::error::the Linux packages do not ship $credits next to 3DPARTYLICENSE"; exit 1; }
 grep -o "${lists[0]#*:}" "${lists[0]%%:*}" | grep -qF " $credits;" \
   || { echo "::error::the macOS app does not ship $credits"; exit 1; }
-for f in "package/$notice" "$out/NOTICE"; do
+for f in "package/$notice" "$out/NOTICE" "$copyright"; do
   grep -qF "$credits" "$f" || { echo "::error::$f does not point to $credits"; exit 1; }
 done
 if [ -f "$superrepo/desktop-sdk/ChromiumBasedEditors/lib/package_mac_helpers.sh" ]; then
