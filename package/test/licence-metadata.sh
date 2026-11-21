@@ -146,6 +146,18 @@ grep -o "${lists[0]#*:}" "${lists[0]%%:*}" | grep -qF " $credits;" \
 for f in "package/$notice" "$out/NOTICE" "$copyright"; do
   grep -qF "$credits" "$f" || { echo "::error::$f does not point to $credits"; exit 1; }
 done
+# Written offer for the LGPL/MPL parts of libcef, for the CEF version core pins.
+offer='For these components we offer the complete corresponding source code on request to euro-office-team@proton.me, for no more than the cost of providing it. This offer is valid for at least three years after we last distribute this version.'
+tr -s ' \n' '  ' < "$out/NOTICE" | grep -qF "$offer" || { echo "::error::NOTICE lacks the written offer for the CEF components"; exit 1; }
+cef=$(tr -s ' \n' '  ' < "$out/NOTICE" | sed -n 's/.*Chromium Embedded Framework (CEF) \([^ ,]*\), based on Chromium \([^ ]*\)\. .*/\1+chromium-\2/p')
+[ -n "$cef" ] || { echo "::error::NOTICE does not name the CEF and Chromium version"; exit 1; }
+pin_file="$superrepo/core/Common/3dParty/cef/nc-build.py"
+if [ -f "$pin_file" ]; then
+  pin=$(sed -n 's/^cef_version = "\(.*\)"$/\1/p' "$pin_file")
+  [ "$pin" = "$cef" ] || { echo "::error::NOTICE names CEF $cef, core pins $pin"; exit 1; }
+else
+  echo "no core checkout at $superrepo, skipping the CEF version check"
+fi
 if [ -f "$superrepo/desktop-sdk/ChromiumBasedEditors/lib/package_mac_helpers.sh" ]; then
   grep -qF "/CREDITS.html\" \"\${OUT_DIR}/$credits\"" "$superrepo/desktop-sdk/ChromiumBasedEditors/lib/package_mac_helpers.sh" \
     || { echo "::error::the macOS staging dir does not get $credits"; exit 1; }

@@ -27,5 +27,13 @@ Fonts in fonts/ and dictionaries in dictionaries/ are third-party works
 under their own licences, see the licence files in those directories where
 present.
 
+The embedded browser is the Chromium Embedded Framework (CEF)
+156.0.15+gcf671c0, based on Chromium 156.0.8078.80. Its components under the
+LGPL-2.1 (such as ffmpeg) and the MPL-2.0 are listed in LICENSES.chromium.html.
+For these components we offer the complete corresponding source code on
+request to euro-office-team@proton.me, for no more than the cost of providing
+it. This offer is valid for at least three years after we last distribute
+this version.
+
 The complete corresponding source code is available at:
 https://github.com/Euro-Office
