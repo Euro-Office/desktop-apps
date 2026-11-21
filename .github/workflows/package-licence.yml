@@ -5,6 +5,7 @@ on:
     paths:
       - 'package/**'
       - 'macos/Euro-Office.xcodeproj/project.pbxproj'
+      - 'macos/Euro-Office/Resources/**'
       - 'win-linux/src/version.h'
       - 'win-linux/CMakeLists.txt'
       - 'win-linux/extras/*/src/version.h'
@@ -15,6 +16,7 @@ on:
     paths:
       - 'package/**'
       - 'macos/Euro-Office.xcodeproj/project.pbxproj'
+      - 'macos/Euro-Office/Resources/**'
       - 'win-linux/src/version.h'
       - 'win-linux/CMakeLists.txt'
       - 'win-linux/extras/*/src/version.h'
