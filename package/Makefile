@@ -217,7 +217,6 @@ build/main/usr/share/icons/hicolor/%/apps/$(DESKTOPEDITORS_EXEC).png : $(BRANDIN
 LICENSE_FILE = $(BRANDING_DIR)/common/license/$(PACKAGE_EDITION)/LICENSE.txt
 CC_LICENSE_FILE = common/license/opensource/LICENSE-CC.txt
 build/main/usr/share/licenses/$(PACKAGE_NAME)/LICENSE : $(LICENSE_FILE)
-build/main/usr/share/licenses/$(PACKAGE_NAME)/3DPARTYLICENSE : $(BRANDING_DIR)/common/license/3dparty/3DPARTYLICENSE
 build/main/usr/share/licenses/$(PACKAGE_NAME)/LICENSE-CC.txt : $(CC_LICENSE_FILE)
 
 # Records of the repos whose code the desktop bundle ships, in the
@@ -233,9 +232,13 @@ notices : $(addprefix $(NOTICES_DIR)/,LICENSE LICENSE-CC.txt 3DPARTYLICENSE NOTI
 
 $(NOTICES_DIR)/LICENSE : $(LICENSE_FILE)
 $(NOTICES_DIR)/LICENSE-CC.txt : $(CC_LICENSE_FILE)
-$(NOTICES_DIR)/3DPARTYLICENSE : $(BRANDING_DIR)/common/license/3dparty/3DPARTYLICENSE
-$(NOTICES_DIR)/LICENSE $(NOTICES_DIR)/LICENSE-CC.txt $(NOTICES_DIR)/3DPARTYLICENSE :
+$(NOTICES_DIR)/LICENSE $(NOTICES_DIR)/LICENSE-CC.txt :
 	mkdir -p $(@D) && cp $< $@
+
+# The desktop list, then core's list and the licence texts it ships.
+$(addsuffix /3DPARTYLICENSE,$(NOTICE_DIRS)) : $(BRANDING_DIR)/common/license/3dparty/3DPARTYLICENSE $(SOURCE_ROOT)/core/3DPARTY.md $(SOURCE_ROOT)/core/LICENSES
+	mkdir -p $(@D) && { cat $<; for f in $(SOURCE_ROOT)/core/3DPARTY.md $(SOURCE_ROOT)/core/LICENSES/*; do \
+		printf '\n\n%s\n\n' "$${f#$(SOURCE_ROOT)/}" && cat "$$f" || exit 1; done; } > $@.tmp && mv $@.tmp $@
 
 $(addsuffix /NOTICE,$(NOTICE_DIRS)) : NOTICE.m4
 	mkdir -p $(@D) && m4 $(M4_PARAMS) $< > $@

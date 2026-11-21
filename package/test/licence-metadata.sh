@@ -30,10 +30,20 @@ grep -qx 'License: AGPL-3.0-only AND CC-BY-SA-4.0' package/rpm/common.spec || { 
 for f in package/inno/defines.iss win-linux/src/version.h win-linux/extras/update-daemon/src/version.h win-linux/extras/projicons/src/version.h; do
   grep -q 'Ascensio System SIA, Euro-Office contributors' "$f" || { echo "::error::$f copyright string lacks Euro-Office contributors"; exit 1; }
 done
+parts=$(mktemp -d)
+out=$(mktemp -d)
+trap 'rm -rf "$parts" "$out"' EXIT
+repos='core sdkjs web-apps sdkjs-forms desktop-sdk desktop-apps'
+record() { printf 'This program is based on the original ONLYOFFICE software developed by Ascensio System SIA.\nSee LICENSE for the licence terms.\n\nModifications to %s\nentry\n' "$1"; }
+for repo in $repos; do mkdir "$parts/$repo"; record "$repo" > "$parts/$repo/MODIFICATIONS.txt"; done
+record DesktopEditors > "$parts/MODIFICATIONS.txt"
+mkdir "$parts/core/LICENSES"
+echo '- boost (core list)' > "$parts/core/3DPARTY.md"
+echo 'core licence text' > "$parts/core/LICENSES/BSL-1.0.txt"
 # Brands of the DesktopEditors build matrix (COMPANY_NAME = PRODUCT_NAME there).
 for brand in 'Euro-Office' 'Nextcloud Office'; do
   vars=("COMPANY_NAME=$brand" "PRODUCT_NAME=$brand")
-  notice=$(make -C package -n -W NOTICE.m4 build "${vars[@]}" | sed -n 's/.* > \(build\/.*\/NOTICE\)$/\1/p')
+  notice=$(make -C package -n -W NOTICE.m4 build SOURCE_ROOT="$parts" "${vars[@]}" | sed -n 's/.* > \(build\/.*\/NOTICE\)$/\1/p')
   [ -n "$notice" ] || { echo "::error::NOTICE is not part of the $brand package layout"; exit 1; }
   make -B -C package "$notice" "${vars[@]}"
   tr -s ' \n' '  ' < "package/$notice" | grep -qF "$brand is based on the original ONLYOFFICE software developed by Ascensio System SIA. $brand is not affiliated with" \
@@ -45,13 +55,6 @@ done
 grep -qF 'MODIFICATIONS.txt' "package/$notice" || { echo "::error::NOTICE does not point to MODIFICATIONS.txt"; exit 1; }
 tr -s ' \n' '  ' < "$copyright" | grep -qF 'listed, with their dates, in MODIFICATIONS.txt' \
   || { echo "::error::debian/copyright does not point to MODIFICATIONS.txt"; exit 1; }
-parts=$(mktemp -d)
-out=$(mktemp -d)
-trap 'rm -rf "$parts" "$out"' EXIT
-repos='core sdkjs web-apps sdkjs-forms desktop-sdk desktop-apps'
-record() { printf 'This program is based on the original ONLYOFFICE software developed by Ascensio System SIA.\nSee LICENSE for the licence terms.\n\nModifications to %s\nentry\n' "$1"; }
-for repo in $repos; do mkdir "$parts/$repo"; record "$repo" > "$parts/$repo/MODIFICATIONS.txt"; done
-record DesktopEditors > "$parts/MODIFICATIONS.txt"
 make -C package -n -W NOTICE.m4 build SOURCE_ROOT="$parts" | grep -q 'combine-modifications\.sh .* > build/main/usr/share/licenses/[^/]*/MODIFICATIONS\.txt\.tmp' \
   || { echo "::error::MODIFICATIONS.txt is not part of the Linux package layout"; exit 1; }
 make -C package notices SOURCE_ROOT="$parts" NOTICES_DIR="$out"
@@ -61,6 +64,12 @@ notices='LICENSE LICENSE-CC.txt 3DPARTYLICENSE NOTICE MODIFICATIONS.txt'
 for f in $notices; do
   [ -s "$out/$f" ] || { echo "::error::the notices target does not emit $f"; exit 1; }
 done
+# 3DPARTYLICENSE: the desktop list (CEF, Qt), then core's list and licence texts.
+for t in 'Chromium Embedded Framework' 'Qt 5.15' '- boost (core list)' 'core licence text'; do
+  grep -qF -e "$t" "$out/3DPARTYLICENSE" || { echo "::error::the payload 3DPARTYLICENSE lacks '$t'"; exit 1; }
+done
+make -C package -n -W NOTICE.m4 build SOURCE_ROOT="$parts" | grep -qF "$parts/core/LICENSES/*" \
+  || { echo "::error::the Linux 3DPARTYLICENSE lacks core's third-party list"; exit 1; }
 cmp -s "$out/LICENSE" package/common/license/opensource/LICENSE.txt || { echo "::error::the payload LICENSE is not the licence"; exit 1; }
 combined="$out/MODIFICATIONS.txt"
 [ "$(grep -c '^This program is based on the original ONLYOFFICE software' "$combined")" = 1 ] \
@@ -103,6 +112,12 @@ if [ -f "$superrepo/build/macos/stage.sh" ]; then
   grep -qxF 'for f in ${NOTICE_FILES}; do cp "${PAYLOAD_DIR}/${f}" "${STAGE_DIR}/"; done' "$superrepo/build/macos/stage.sh" \
     || { echo "::error::stage.sh does not copy NOTICE_FILES into the app"; exit 1; }
   lists+=("$superrepo/build/macos/stage.sh:^NOTICE_FILES=.*" "$superrepo/build/windows/build.ps1:^[[:space:]]*\$paths = .*")
+  for f in desktop-composer packages; do
+    for src in 'core/3DPARTY.md /src/core/' 'core/LICENSES/ /src/core/LICENSES/'; do
+      grep -qxF "    COPY $src" "$superrepo/build/.docker/$f.bake.Dockerfile" \
+        || { echo "::error::$f.bake.Dockerfile does not copy $src for 3DPARTYLICENSE"; exit 1; }
+    done
+  done
 else
   echo "no DesktopEditors checkout at $superrepo, skipping its payload lists"
 fi
