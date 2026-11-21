@@ -241,8 +241,15 @@ $(addsuffix /3DPARTYLICENSE,$(NOTICE_DIRS)) : $(BRANDING_DIR)/common/license/3dp
 	mkdir -p $(@D) && { cat $<; for f in $(SOURCE_ROOT)/core/3DPARTY.md $(SOURCE_ROOT)/core/LICENSES/*; do \
 		printf '\n\n%s\n\n' "$${f#$(SOURCE_ROOT)/}" && cat "$$f" || exit 1; done; } > $@.tmp && mv $@.tmp $@
 
-$(addsuffix /NOTICE,$(NOTICE_DIRS)) : NOTICE.m4
-	mkdir -p $(@D) && m4 $(M4_PARAMS) $< > $@
+# The CEF build core pins, e.g. 156.0.15+gcf671c0+chromium-156.0.8078.80
+CEF_PIN_FILE = $(SOURCE_ROOT)/core/Common/3dParty/cef/nc-build.py
+CEF_VERSION = $(shell sed -n 's/^cef_version = "\(.*+chromium-.*\)"$$/\1/p' $(CEF_PIN_FILE))
+$(addsuffix /NOTICE,$(NOTICE_DIRS)) : NOTICE.m4 $(CEF_PIN_FILE)
+	test -n '$(CEF_VERSION)' || { echo 'no cef_version in $(CEF_PIN_FILE)' >&2; exit 1; }
+	mkdir -p $(@D) && m4 $(M4_PARAMS) \
+		-D M4_CEF_VERSION='$(firstword $(subst +chromium-, ,$(CEF_VERSION)))' \
+		-D M4_CHROMIUM_VERSION='$(lastword $(subst +chromium-, ,$(CEF_VERSION)))' \
+		$< > $@
 
 $(addsuffix /MODIFICATIONS.txt,$(NOTICE_DIRS)) : combine-modifications.sh $(MODIFICATIONS_PARTS)
 	mkdir -p $(@D) && ./combine-modifications.sh $(MODIFICATIONS_PARTS) > $@.tmp && mv $@.tmp $@

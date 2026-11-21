@@ -28,7 +28,7 @@ under their own licences, see the licence files in those directories where
 present.
 
 The embedded browser is the Chromium Embedded Framework (CEF)
-156.0.15+gcf671c0, based on Chromium 156.0.8078.80. Its components under the
+M4_CEF_VERSION, based on Chromium M4_CHROMIUM_VERSION. Its components under the
 LGPL-2.1 (such as ffmpeg) and the MPL-2.0 are listed in LICENSES.chromium.html.
 For these components we offer the complete corresponding source code on
 request to euro-office-team@proton.me, for no more than the cost of providing
