@@ -1,3 +1,5 @@
+dnl SPDX-FileCopyrightText: Euro-Office contributors
+dnl Modified by Euro-Office contributors, see MODIFICATIONS.txt
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: M4_COMPANY_NAME M4_PRODUCT_NAME
 Upstream-Contact: M4_SUPPORT_URL

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Euro-Office contributors
+// Modified by Euro-Office contributors, see MODIFICATIONS.txt
+
 #define UNINSTALL_USE_CLEAR_PAGE
 #if 0
 [Code]
