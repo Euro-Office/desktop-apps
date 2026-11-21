@@ -133,6 +133,23 @@ for entry in "${lists[@]}"; do
     esac
   done
 done
+# Chromium's credits from the CEF distribution ship next to 3DPARTYLICENSE:
+# the CMake install (Windows payload, Linux /opt), /usr/share/licenses, the
+# macOS app (from the desktop-sdk staging dir), and NOTICE names the file.
+credits=LICENSES.chromium.html
+tr -s ' \n' '  ' < win-linux/CMakeLists.txt | grep -qF 'install(FILES "${CEF_ROOT}/CREDITS.html" DESTINATION ${CMAKE_INSTALL_BINDIR} RENAME '"$credits"' )' \
+  || { echo "::error::the CMake install does not ship the CEF credits as $credits"; exit 1; }
+grep -qE "^install -m 644 -D /.*/desktopeditors/$credits build/main/usr/share/licenses/[^/]+/$credits\$" <<< "$linux_build" \
+  || { echo "::error::the Linux packages do not ship $credits next to 3DPARTYLICENSE"; exit 1; }
+grep -o "${lists[0]#*:}" "${lists[0]%%:*}" | grep -qF " $credits;" \
+  || { echo "::error::the macOS app does not ship $credits"; exit 1; }
+for f in "package/$notice" "$out/NOTICE"; do
+  grep -qF "$credits" "$f" || { echo "::error::$f does not point to $credits"; exit 1; }
+done
+if [ -f "$superrepo/desktop-sdk/ChromiumBasedEditors/lib/package_mac_helpers.sh" ]; then
+  grep -qF "/CREDITS.html\" \"\${OUT_DIR}/$credits\"" "$superrepo/desktop-sdk/ChromiumBasedEditors/lib/package_mac_helpers.sh" \
+    || { echo "::error::the macOS staging dir does not get $credits"; exit 1; }
+fi
 # Upstream files the stamp can't parse carry our notice by hand; REUSE.toml lists them.
 hand=$(sed -n '/our notice added by hand/,/^]/s/^ *"\(.*\)",*$/\1/p' REUSE.toml)
 [ -n "$hand" ] || { echo "::error::REUSE.toml lists no hand-noticed files"; exit 1; }
