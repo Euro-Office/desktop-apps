@@ -3,7 +3,8 @@
 # Section 7(a) warranty clause (not in the 9.4 terms) comes back, the 9.4
 # additional terms (7(b) notices, 7(e) trademarks) go missing or the SPDX
 # License fields of the deb and rpm metadata regress, and
-# checks that the Windows copyright strings name Euro-Office contributors,
+# checks that the Windows copyright strings name Euro-Office contributors
+# and the Windows company name is Euro-Office,
 # that the macOS copyright string has the NOTICE attribution wording and
 # that the deb and rpm ship a NOTICE with the ONLYOFFICE origin notice, and
 # checks the combined MODIFICATIONS.txt and where the packages and installers
@@ -33,6 +34,9 @@ grep -q 'Attribution-ShareAlike 4.0 International' "$copyright" || { echo "::err
 grep -qx 'License: AGPL-3.0-only AND CC-BY-SA-4.0' package/rpm/common.spec || { echo "::error::rpm License field regressed"; exit 1; }
 for f in package/inno/defines.iss win-linux/src/version.h win-linux/extras/update-daemon/src/version.h win-linux/extras/projicons/src/version.h; do
   grep -q 'Ascensio System SIA, Euro-Office contributors' "$f" || { echo "::error::$f copyright string lacks Euro-Office contributors"; exit 1; }
+done
+for f in win-linux/src/version.h win-linux/extras/update-daemon/src/version.h win-linux/extras/projicons/src/version.h; do
+  grep -q '^#define VER_COMPANYNAME_STR *"Euro-Office\\0"' "$f" || { echo "::error::$f company name is not Euro-Office"; exit 1; }
 done
 for f in macos/Euro-Office/Resources/Euro-Office-arm/Info.plist macos/Euro-Office/Resources/Euro-Office-arm/en-GB.lproj/InfoPlist.strings; do
   grep -qF 'Euro-Office is based on the original ONLYOFFICE software developed by Ascensio System SIA' "$f" || { echo "::error::$f lacks the ONLYOFFICE attribution wording"; exit 1; }
