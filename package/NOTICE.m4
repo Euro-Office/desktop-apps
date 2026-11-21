@@ -7,7 +7,8 @@ sponsored by Ascensio System SIA. ONLYOFFICE is a trademark of Ascensio
 System SIA.
 
 The changes Euro-Office contributors made to the original software are
-listed, with their dates, in MODIFICATIONS.txt.
+listed in MODIFICATIONS.txt: release builds carry the full dated record,
+other builds point to the git history.
 
 This program is free software, licensed under the GNU Affero General Public
 License version 3 (AGPL-3.0-only) with the additional terms under its
