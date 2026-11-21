@@ -12,10 +12,6 @@ Comment: Bundled third-party components are listed with their licences in
  3DPARTYLICENSE, the Chromium components of the embedded browser (CEF) in
  LICENSES.chromium.html.
  .
- In accordance with Section 7(a) of the GNU AGPL its Section 15 shall
- be amended to the effect that Ascensio System SIA expressly excludes the
- warranty of non-infringement of any third-party rights.
- .
  The changes Euro-Office contributors made to the original software are
  listed, with their dates, in MODIFICATIONS.txt, installed next to NOTICE.
 License: AGPL-3.0-only
