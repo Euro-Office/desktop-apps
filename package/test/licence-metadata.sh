@@ -56,6 +56,12 @@ make -C package -n -W NOTICE.m4 build SOURCE_ROOT="$parts" | grep -q 'combine-mo
   || { echo "::error::MODIFICATIONS.txt is not part of the Linux package layout"; exit 1; }
 make -C package notices SOURCE_ROOT="$parts" NOTICES_DIR="$out"
 grep -qF 'MODIFICATIONS.txt' "$out/NOTICE" || { echo "::error::the notices target does not render NOTICE"; exit 1; }
+# Every Windows and macOS artifact ships these from the payload.
+notices='LICENSE LICENSE-CC.txt 3DPARTYLICENSE NOTICE MODIFICATIONS.txt'
+for f in $notices; do
+  [ -s "$out/$f" ] || { echo "::error::the notices target does not emit $f"; exit 1; }
+done
+cmp -s "$out/LICENSE" package/common/license/opensource/LICENSE.txt || { echo "::error::the payload LICENSE is not the licence"; exit 1; }
 combined="$out/MODIFICATIONS.txt"
 [ "$(grep -c '^This program is based on the original ONLYOFFICE software' "$combined")" = 1 ] \
   || { echo "::error::the combined MODIFICATIONS.txt does not have the preamble exactly once"; exit 1; }
@@ -74,11 +80,39 @@ if make -B -C package notices SOURCE_ROOT="$parts" NOTICES_DIR="$out" >/dev/null
   echo "::error::combining MODIFICATIONS.txt succeeds with a missing part"
   exit 1
 fi
-# The installers ship the whole payload root, where NOTICE and MODIFICATIONS.txt sit.
+# The zip and the installers ship the whole payload root.
+grep -qF '& 7z a -y "$ZipFile" "..\$BuildDir\desktop\*"' package/make_zip.ps1 \
+  || { echo "::error::the zip no longer ships the payload root"; exit 1; }
 grep -qF 'Source: "{#BUILD_DIR}\desktop\*"; DestDir: {app};' package/inno/common.iss \
   || { echo "::error::the Inno installer no longer ships the payload root"; exit 1; }
 grep -qF '"NewSync APPDIR ..\$BuildDir\desktop ' package/make_advinst.ps1 \
   || { echo "::error::the MSI no longer ships the payload root"; exit 1; }
-grep -qF 'cp -v \"${core_path}/NOTICE\" \"${core_path}/MODIFICATIONS.txt\" \"${contents_path}/Resources/\"' macos/Euro-Office.xcodeproj/project.pbxproj \
-  || { echo "::error::the macOS app does not copy NOTICE and MODIFICATIONS.txt into Contents/Resources"; exit 1; }
+# The payload carries the licence, so nothing installs its own copy next to it.
+record desktop-sdk > "$parts/desktop-sdk/MODIFICATIONS.txt"
+linux_build=$(make -C package -n -B build SOURCE_ROOT="$parts")
+if grep -nE 'opensource.LICENSE[.]txt' package/inno/common.iss package/make_advinst.ps1 \
+  || grep -E '/opt/.*/LICENSE[.]txt$' <<< "$linux_build"; then
+  echo "::error::a package installs the opensource licence next to the payload's LICENSE"
+  exit 1
+fi
+# Lists of the payload files: the macOS app, and in a DesktopEditors checkout
+# the macOS staging and the Windows payload extraction.
+lists=('macos/Euro-Office.xcodeproj/project.pbxproj:for f in [^;]*; do\\n  cp -v [^|]*\${contents_path}/Resources/')
+superrepo=${SUPERREPO:-..}
+if [ -f "$superrepo/build/macos/stage.sh" ]; then
+  grep -qxF 'for f in ${NOTICE_FILES}; do cp "${PAYLOAD_DIR}/${f}" "${STAGE_DIR}/"; done' "$superrepo/build/macos/stage.sh" \
+    || { echo "::error::stage.sh does not copy NOTICE_FILES into the app"; exit 1; }
+  lists+=("$superrepo/build/macos/stage.sh:^NOTICE_FILES=.*" "$superrepo/build/windows/build.ps1:^[[:space:]]*\$paths = .*")
+else
+  echo "no DesktopEditors checkout at $superrepo, skipping its payload lists"
+fi
+for entry in "${lists[@]}"; do
+  file=${entry%%:*} line=$(grep -o "${entry#*:}" "${entry%%:*}" || true)
+  for f in $notices; do
+    case " $(echo "$line" | tr "'/\",;" '     ') " in
+      *" $f "*) ;;
+      *) echo "::error::$file does not ship $f"; exit 1 ;;
+    esac
+  done
+done
 echo "licence metadata OK"
