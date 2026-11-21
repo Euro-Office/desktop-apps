@@ -35,6 +35,9 @@ Copyright: Euro-Office contributors
 Comment: The M4_COMPANY_NAME logos, app icons and splash screen, also the
  ones built into the application and its start page. They are not Ascensio's
  CC BY-SA images. They contain the "description" glyph of Material Symbols by
- Google (Apache-2.0). On Debian systems, the full text of the Apache License
- 2.0 can be found in /usr/share/common-licenses/Apache-2.0.
-License: AGPL-3.0-only AND Apache-2.0
+ Google (Apache-2.0).
+License: AGPL-3.0-only and Apache-2.0
+
+License: Apache-2.0
+ On Debian systems, the full text of the Apache License 2.0 can be found
+ in /usr/share/common-licenses/Apache-2.0.
