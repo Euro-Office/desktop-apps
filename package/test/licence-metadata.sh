@@ -80,9 +80,15 @@ done
 # NOTICE and debian/copyright point to MODIFICATIONS.txt, which combines the
 # records of the shipped repos; Linux packages get it next to NOTICE, the
 # Windows and macOS payload through the notices target.
-grep -qF 'MODIFICATIONS.txt' "package/$notice" || { echo "::error::NOTICE does not point to MODIFICATIONS.txt"; exit 1; }
-tr -s ' \n' '  ' < "$copyright" | grep -qF 'listed, with their dates, in MODIFICATIONS.txt' \
-  || { echo "::error::debian/copyright does not point to MODIFICATIONS.txt"; exit 1; }
+# Only release builds carry the dated record; other builds ship the note.
+tr -s ' \n' '  ' < "package/$notice" | grep -qF 'listed in MODIFICATIONS.txt: release builds carry the full dated record, other builds point to the git history.' \
+  || { echo "::error::NOTICE does not point to MODIFICATIONS.txt for release and other builds"; exit 1; }
+tr -s ' \n' '  ' < "$copyright" | grep -qF 'listed in MODIFICATIONS.txt, installed next to NOTICE: release builds carry the full dated record, other builds point to the git history.' \
+  || { echo "::error::debian/copyright does not point to MODIFICATIONS.txt for release and other builds"; exit 1; }
+if grep -n 'with their dates' "package/$notice" "$copyright"; then
+  echo "::error::NOTICE or debian/copyright says every build lists the changes with their dates"
+  exit 1
+fi
 make -C package -n -W NOTICE.m4 build SOURCE_ROOT="$parts" | grep -q 'combine-modifications\.sh .* > build/main/usr/share/licenses/[^/]*/MODIFICATIONS\.txt\.tmp' \
   || { echo "::error::MODIFICATIONS.txt is not part of the Linux package layout"; exit 1; }
 make -C package notices SOURCE_ROOT="$parts" NOTICES_DIR="$out"
