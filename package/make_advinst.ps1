@@ -152,12 +152,8 @@ $AdvInstConfig += `
     "UpdateFile APPDIR\DesktopEditors.exe ..\$BuildDir\desktop\DesktopEditors.exe", `
     "UpdateFile APPDIR\updatesvc.exe ..\$BuildDir\desktop\updatesvc.exe", `
     "NewSync APPDIR ..\$BuildDir\desktop -existingfiles keep -feature Files", `
-    "NewSync APPDIR\$PluginManagerPath ..\$BuildDir\desktop\$PluginManagerPath -existingfiles delete -feature PluginManager", `
-    "AddFile APPDIR ..\$LicensePath\3dparty\3DPARTYLICENSE"
-if ($Target -ne "commercial") {
-    $AdvInstConfig += `
-        "AddFile APPDIR ..\$LicensePath\opensource\LICENSE.txt"
-} else {
+    "NewSync APPDIR\$PluginManagerPath ..\$BuildDir\desktop\$PluginManagerPath -existingfiles delete -feature PluginManager"
+if ($Target -eq "commercial") {
     Copy-Item -Force `
         -Path "..\$LicensePath\commercial\LICENSE.txt" `
         -Destination "..\$LicensePath\commercial\EULA.txt"

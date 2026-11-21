@@ -179,10 +179,7 @@ build : $(LINUX_DEPS)
 	cp -rft $@/main/opt/$(DESKTOPEDITORS_PREFIX) $(SOURCE_DIR)/desktopeditors/*
 	chmod 755 $@/main/opt/$(DESKTOPEDITORS_PREFIX)/DesktopEditors
 
-ifneq ($(PACKAGE_EDITION), commercial)
-	cp -f $(BRANDING_DIR)/common/license/$(PACKAGE_EDITION)/LICENSE.txt \
-		$@/main/opt/$(DESKTOPEDITORS_PREFIX)/LICENSE.txt
-else
+ifeq ($(PACKAGE_EDITION), commercial)
 	cp -f $(BRANDING_DIR)/common/license/$(PACKAGE_EDITION)/LICENSE.txt \
 		$@/main/opt/$(DESKTOPEDITORS_PREFIX)/EULA.txt
 endif
@@ -227,11 +224,18 @@ build/main/usr/share/licenses/$(PACKAGE_NAME)/LICENSE-CC.txt : $(CC_LICENSE_FILE
 # DesktopEditors checkout layout (SOURCE_ROOT is the superrepo root).
 SOURCE_ROOT ?= ../..
 MODIFICATIONS_PARTS ?= $(foreach repo,core sdkjs web-apps sdkjs-forms desktop-sdk desktop-apps,$(SOURCE_ROOT)/$(repo)/MODIFICATIONS.txt) $(SOURCE_ROOT)/MODIFICATIONS.txt
-# NOTICES_DIR: NOTICE and MODIFICATIONS.txt for the Windows and macOS payload.
+# NOTICES_DIR: the licence files, NOTICE and MODIFICATIONS.txt for the
+# Windows and macOS payload.
 NOTICES_DIR ?= build/notices
 NOTICE_DIRS = build/main/usr/share/licenses/$(PACKAGE_NAME) $(NOTICES_DIR)
 
-notices : $(NOTICES_DIR)/NOTICE $(NOTICES_DIR)/MODIFICATIONS.txt
+notices : $(addprefix $(NOTICES_DIR)/,LICENSE LICENSE-CC.txt 3DPARTYLICENSE NOTICE MODIFICATIONS.txt)
+
+$(NOTICES_DIR)/LICENSE : $(LICENSE_FILE)
+$(NOTICES_DIR)/LICENSE-CC.txt : $(CC_LICENSE_FILE)
+$(NOTICES_DIR)/3DPARTYLICENSE : $(BRANDING_DIR)/common/license/3dparty/3DPARTYLICENSE
+$(NOTICES_DIR)/LICENSE $(NOTICES_DIR)/LICENSE-CC.txt $(NOTICES_DIR)/3DPARTYLICENSE :
+	mkdir -p $(@D) && cp $< $@
 
 $(addsuffix /NOTICE,$(NOTICE_DIRS)) : NOTICE.m4
 	mkdir -p $(@D) && m4 $(M4_PARAMS) $< > $@
