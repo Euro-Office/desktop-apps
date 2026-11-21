@@ -1,3 +1,6 @@
+; SPDX-FileCopyrightText: Euro-Office contributors
+; Modified by Euro-Office contributors, see MODIFICATIONS.txt
+
 ; -- Euro-Office Desktop Editors Defines --
 
 #define sCompanyName                    "Euro-Office"

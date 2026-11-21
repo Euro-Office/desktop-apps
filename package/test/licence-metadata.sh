@@ -133,4 +133,10 @@ for entry in "${lists[@]}"; do
     esac
   done
 done
+# Upstream files the stamp can't parse carry our notice by hand; REUSE.toml lists them.
+hand=$(sed -n '/our notice added by hand/,/^]/s/^ *"\(.*\)",*$/\1/p' REUSE.toml)
+[ -n "$hand" ] || { echo "::error::REUSE.toml lists no hand-noticed files"; exit 1; }
+for f in $hand; do
+  grep -qF 'Modified by Euro-Office contributors, see MODIFICATIONS.txt' "$f" || { echo "::error::$f lacks our notice"; exit 1; }
+done
 echo "licence metadata OK"

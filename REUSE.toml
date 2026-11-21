@@ -47,7 +47,8 @@ path = [
 SPDX-FileCopyrightText = "Ascensio System SIA"
 SPDX-License-Identifier = "AGPL-3.0-only"
 
-# Files that can't hold our notice (.ps1, .hcl, .cfg, .m4, .spec, .iss, bake Dockerfiles): upstream, changed by us
+# Upstream files the stamp has no comment style for (.ps1, .m4, .spec, .iss): changed by us, our notice added by hand (`#`, `dnl`, `;`, `//`)
+# aggregate: REUSE keeps Ascensio's copyright next to the in-file notice
 [[annotations]]
 path = [
     "package/branding.ps1",
@@ -73,6 +74,7 @@ path = [
 ]
 SPDX-FileCopyrightText = ["Ascensio System SIA", "Euro-Office contributors"]
 SPDX-License-Identifier = "AGPL-3.0-only"
+precedence = "aggregate"
 
 # Files that can't hold our notice (.ps1, .hcl, .cfg, .m4, .spec, .iss, bake Dockerfiles): ours
 [[annotations]]

@@ -1,4 +1,7 @@
-﻿; -- Installer Help --
+﻿; SPDX-FileCopyrightText: Euro-Office contributors
+; Modified by Euro-Office contributors, see MODIFICATIONS.txt
+
+; -- Installer Help --
 
 #if str(ARCH) == "x64"
   #define sWinArch "x64"
