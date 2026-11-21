@@ -244,9 +244,14 @@ $(addsuffix /3DPARTYLICENSE,$(NOTICE_DIRS)) : $(BRANDING_DIR)/common/license/3dp
 # The CEF build core pins, e.g. 156.0.15+gcf671c0+chromium-156.0.8078.80
 CEF_PIN_FILE = $(SOURCE_ROOT)/core/Common/3dParty/cef/nc-build.py
 CEF_VERSION = $(shell sed -n 's/^cef_version = "\(.*+chromium-.*\)"$$/\1/p' $(CEF_PIN_FILE))
-$(addsuffix /NOTICE,$(NOTICE_DIRS)) : NOTICE.m4 $(CEF_PIN_FILE)
+# The Qt build core pins, e.g. 6.10.1 (aqtinstall, all desktop platforms)
+QT_PIN_FILE = $(SOURCE_ROOT)/core/Common/3dParty/qt/nc-build.py
+QT_VERSION = $(shell sed -n 's/^qt_version = "\([0-9][0-9.]*\)"$$/\1/p' $(QT_PIN_FILE))
+$(addsuffix /NOTICE,$(NOTICE_DIRS)) : NOTICE.m4 $(CEF_PIN_FILE) $(QT_PIN_FILE)
 	test -n '$(CEF_VERSION)' || { echo 'no cef_version in $(CEF_PIN_FILE)' >&2; exit 1; }
+	test -n '$(QT_VERSION)' || { echo 'no qt_version in $(QT_PIN_FILE)' >&2; exit 1; }
 	mkdir -p $(@D) && m4 $(M4_PARAMS) \
+		-D M4_QT_VERSION='$(QT_VERSION)' \
 		-D M4_CEF_VERSION='$(firstword $(subst +chromium-, ,$(CEF_VERSION)))' \
 		-D M4_CHROMIUM_VERSION='$(lastword $(subst +chromium-, ,$(CEF_VERSION)))' \
 		$< > $@
