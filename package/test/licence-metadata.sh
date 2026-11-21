@@ -60,8 +60,9 @@ repos='core sdkjs web-apps sdkjs-forms desktop-sdk desktop-apps'
 record() { printf 'This program is based on the original ONLYOFFICE software developed by Ascensio System SIA.\nSee LICENSE for the licence terms.\n\nModifications to %s\nentry\n' "$1"; }
 for repo in $repos; do mkdir "$parts/$repo"; record "$repo" > "$parts/$repo/MODIFICATIONS.txt"; done
 record DesktopEditors > "$parts/MODIFICATIONS.txt"
-mkdir -p "$parts/core/LICENSES" "$parts/core/Common/3dParty/cef"
+mkdir -p "$parts/core/LICENSES" "$parts/core/Common/3dParty/cef" "$parts/core/Common/3dParty/qt"
 echo 'cef_version = "1.2.3+gabc+chromium-4.5.6"' > "$parts/core/Common/3dParty/cef/nc-build.py"
+echo 'qt_version = "6.7.8"' > "$parts/core/Common/3dParty/qt/nc-build.py"
 echo '- boost (core list)' > "$parts/core/3DPARTY.md"
 echo 'core licence text' > "$parts/core/LICENSES/BSL-1.0.txt"
 # Brands of the DesktopEditors build matrix (COMPANY_NAME = PRODUCT_NAME there).
@@ -92,9 +93,17 @@ for f in $notices; do
   [ -s "$out/$f" ] || { echo "::error::the notices target does not emit $f"; exit 1; }
 done
 # 3DPARTYLICENSE: the desktop list (CEF, Qt), then core's list and licence texts.
-for t in 'Chromium Embedded Framework' 'Qt 5.15' '- boost (core list)' 'core licence text'; do
-  grep -qF -e "$t" "$out/3DPARTYLICENSE" || { echo "::error::the payload 3DPARTYLICENSE lacks '$t'"; exit 1; }
+for t in 'Chromium Embedded Framework' 'Qt 6' '- boost (core list)' 'core licence text'; do
+  grep -qxF -e "$t" "$out/3DPARTYLICENSE" || { echo "::error::the payload 3DPARTYLICENSE lacks '$t'"; exit 1; }
 done
+# Qt is LGPL-3.0: its full text and the GPL-3.0 text (LGPLv3 section 4), no Qt 5 entry.
+for t in 'permanent authorization for you to choose that version for the Library.' 'GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007' 'END OF TERMS AND CONDITIONS'; do
+  tr -s ' \n' '  ' < "$out/3DPARTYLICENSE" | grep -qF -e "$t" || { echo "::error::the payload 3DPARTYLICENSE lacks the Qt licence text '$t'"; exit 1; }
+done
+if grep -n 'Qt 5' "$out/3DPARTYLICENSE"; then
+  echo "::error::3DPARTYLICENSE names Qt 5, the build links Qt 6"
+  exit 1
+fi
 make -C package -n -W NOTICE.m4 build SOURCE_ROOT="$parts" | grep -qF "$parts/core/LICENSES/*" \
   || { echo "::error::the Linux 3DPARTYLICENSE lacks core's third-party list"; exit 1; }
 cmp -s "$out/LICENSE" package/common/license/opensource/LICENSE.txt || { echo "::error::the payload LICENSE is not the licence"; exit 1; }
@@ -140,11 +149,20 @@ if [ -f "$superrepo/build/macos/stage.sh" ]; then
     || { echo "::error::stage.sh does not copy NOTICE_FILES into the app"; exit 1; }
   lists+=("$superrepo/build/macos/stage.sh:^NOTICE_FILES=.*" "$superrepo/build/windows/build.ps1:^[[:space:]]*\$paths = .*")
   for f in desktop-composer packages; do
-    for src in 'core/3DPARTY.md /src/core/' 'core/LICENSES/ /src/core/LICENSES/' 'core/Common/3dParty/cef/nc-build.py /src/core/Common/3dParty/cef/'; do
+    for src in 'core/3DPARTY.md /src/core/' 'core/LICENSES/ /src/core/LICENSES/' 'core/Common/3dParty/cef/nc-build.py /src/core/Common/3dParty/cef/' 'core/Common/3dParty/qt/nc-build.py /src/core/Common/3dParty/qt/'; do
       grep -qxF "    COPY $src" "$superrepo/build/.docker/$f.bake.Dockerfile" \
         || { echo "::error::$f.bake.Dockerfile does not copy $src for the licence files"; exit 1; }
     done
   done
+  # 3DPARTYLICENSE names the Qt major version of core's pin.
+  qt_pin=${QT_PIN:-$superrepo/core/Common/3dParty/qt/nc-build.py}
+  if [ -f "$qt_pin" ]; then
+    qt=$(sed -n 's/^qt_version = "\([0-9]*\)\..*"$/\1/p' "$qt_pin")
+    grep -qxF "Qt $qt" package/common/license/3dparty/3DPARTYLICENSE \
+      || { echo "::error::3DPARTYLICENSE does not name Qt '$qt' of core's pin"; exit 1; }
+  else
+    echo "no core checkout in $superrepo, skipping the Qt version check"
+  fi
 else
   echo "no DesktopEditors checkout at $superrepo, skipping its payload lists"
 fi
@@ -175,6 +193,14 @@ offer='For these components we offer the complete corresponding source code on r
 tr -s ' \n' '  ' < "$out/NOTICE" | grep -qF "$offer" || { echo "::error::NOTICE lacks the written offer for the CEF components"; exit 1; }
 tr -s ' \n' '  ' < "$out/NOTICE" | grep -qF 'Chromium Embedded Framework (CEF) 1.2.3+gabc, based on Chromium 4.5.6.' \
   || { echo "::error::NOTICE does not name the CEF and Chromium version of core's pin"; exit 1; }
+tr -s ' \n' '  ' < "$out/NOTICE" | grep -qF 'The application uses Qt 6.7.8 under the LGPL-3.0; 3DPARTYLICENSE has the texts of the LGPL-3.0 and the GNU GPL version 3. For Qt we offer the complete corresponding source code on request to euro-office-team@proton.me, for no more than the cost of providing it. This offer is valid for at least three years after we last distribute this version.' \
+  || { echo "::error::NOTICE lacks the written offer for Qt of core's pin"; exit 1; }
+echo 'qt_version = None' > "$parts/core/Common/3dParty/qt/nc-build.py"
+if make -B -C package notices SOURCE_ROOT="$parts" NOTICES_DIR="$out" >/dev/null 2>&1; then
+  echo "::error::NOTICE renders without core's Qt version"
+  exit 1
+fi
+echo 'qt_version = "6.7.8"' > "$parts/core/Common/3dParty/qt/nc-build.py"
 echo 'cef_version = None' > "$parts/core/Common/3dParty/cef/nc-build.py"
 if make -B -C package notices SOURCE_ROOT="$parts" NOTICES_DIR="$out" >/dev/null 2>&1; then
   echo "::error::NOTICE renders without core's CEF version"
