@@ -49,6 +49,9 @@ for brand in 'Euro-Office' 'Nextcloud Office'; do
   tr -s ' \n' '  ' < "package/$notice" | grep -qF "$brand is based on the original ONLYOFFICE software developed by Ascensio System SIA. $brand is not affiliated with" \
     || { echo "::error::$brand NOTICE lacks the ONLYOFFICE origin notice"; exit 1; }
 done
+for t in 'Copyright (C) 2025-' '(AGPL-3.0-only) with the additional terms under its Section 7' 'https://creativecommons.org/licenses/by-sa/4.0/legalcode'; do
+  cat "package/$notice" | tr -s ' \n' '  ' | grep -qF -e "$t" || { echo "::error::NOTICE lacks '$t'"; exit 1; }
+done
 # NOTICE and debian/copyright point to MODIFICATIONS.txt, which combines the
 # records of the shipped repos; Linux packages get it next to NOTICE, the
 # Windows and macOS payload through the notices target.
