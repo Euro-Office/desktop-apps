@@ -14,7 +14,8 @@ License version 3 (AGPL-3.0-only) with the additional terms under its
 Section 7: retention of notices and attribution, modification notices, legal
 notices in user interfaces, no trademark licence, and CC BY-SA 4.0 for
 non-code content. See the LICENSE file. Bundled third-party components and
-their licences are listed in 3DPARTYLICENSE.
+their licences are listed in 3DPARTYLICENSE. The licences of the Chromium
+components in the embedded browser (CEF) are in LICENSES.chromium.html.
 
 Illustrations, icon sets and documentation content are licensed under the
 Creative Commons Attribution-ShareAlike 4.0 International licence

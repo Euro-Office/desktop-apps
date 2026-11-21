@@ -433,6 +433,12 @@ install(DIRECTORY "${CEF_RESOURCES_PATH}/"
     DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
+# Chromium's third-party credits, as the CEF distribution ships them
+install(FILES "${CEF_ROOT}/CREDITS.html"
+    DESTINATION ${CMAKE_INSTALL_BINDIR}
+    RENAME LICENSES.chromium.html
+)
+
 # ICU runtime for the main app
 if(WIN32)
     install(DIRECTORY "${ICU_INSTALL_DIR_ABS}/lib/"
