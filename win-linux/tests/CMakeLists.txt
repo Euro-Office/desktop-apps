@@ -44,6 +44,14 @@ desktop_test(
     LIBS    Qt${QT_VERSION_MAJOR}::Widgets
 )
 
+# The --assoc command line of projicons (Windows), parsed without Windows APIs
+desktop_test(
+    NAME    desktopeditors_assocargs_test
+    SOURCES ${CMAKE_CURRENT_LIST_DIR}/assocargs_test.cpp
+    LIBS    Qt${QT_VERSION_MAJOR}::Core
+    GTEST_MAIN
+)
+
 desktop_test(
     NAME    desktopeditors_utils_test
     SOURCES ${CMAKE_CURRENT_LIST_DIR}/utils_test.cpp ${DESKTOP_TEST_MAIN}

@@ -50,7 +50,8 @@ build_xp {
 } else {
     HEADERS += \
         $$PWD/src/jumplist.h \
-        $$PWD/src/shellassoc.h
+        $$PWD/src/shellassoc.h \
+        $$PWD/src/assocargs.h
 
     SOURCES += \
         $$PWD/src/jumplist.cpp \
