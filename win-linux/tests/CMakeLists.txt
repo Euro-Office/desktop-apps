@@ -99,3 +99,25 @@ desktop_test(
     LIBS    desktopeditors_core
     SCOPE   unit
 )
+
+# src/cwinsparkle.cpp is Windows-only in the app; here it builds against the
+# fake WinSparkle in fake-winsparkle/ with fixed test settings
+desktop_test(
+    NAME    desktopeditors_winsparkle_test
+    SOURCES ${CMAKE_CURRENT_LIST_DIR}/winsparkle_test.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/../src/cwinsparkle.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/fake-winsparkle/winsparkle.cpp
+            ${DESKTOP_TEST_MAIN}
+    LIBS    desktopeditors_core
+    SCOPE   unit
+)
+if(TARGET desktopeditors_winsparkle_test)
+    target_include_directories(desktopeditors_winsparkle_test PRIVATE ${CMAKE_CURRENT_LIST_DIR}/fake-winsparkle)
+    target_compile_definitions(desktopeditors_winsparkle_test PRIVATE
+        "EO_UPDATE_FEED_URL=\"https://updates.example.test/appcast.xml\""
+        "EO_UPDATE_PUBLIC_KEY=\"test-public-key\""
+        "EO_UPDATE_VERSION=L\"9.3.8rc.1\"")
+    if(EO_COVERAGE)
+        target_compile_options(desktopeditors_winsparkle_test PRIVATE --coverage -O0 -g)
+    endif()
+endif()
