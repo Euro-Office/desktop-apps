@@ -42,6 +42,7 @@
 # include <platform_win/printdialog.h>
 #else
 # include <platform_linux/gtkprintdialog.h>
+# include <platform_linux/gtkcupsoptions.h>
 #endif
 
 using namespace NSEditorApi;
@@ -191,6 +192,9 @@ namespace CEditorTools
                             printer->setOutputFileName("");
                     }
                 }
+# ifndef FILEDIALOG_DONT_USE_NATIVEDIALOGS
+                ApplyCupsOptions(printer, dialog->cupsOptions());
+# endif
 #endif
 
                 switch(dialog->printRange()) {

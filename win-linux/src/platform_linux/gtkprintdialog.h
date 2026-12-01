@@ -31,8 +31,10 @@ public:
     int fromPage();
     int toPage();
     void setFromTo(int from, int to);
+    QStringList cupsOptions();
 
 private:
+    QStringList m_cups_options;
     QPrinter *m_printer;
     QWidget *m_parent;
     QString m_title;

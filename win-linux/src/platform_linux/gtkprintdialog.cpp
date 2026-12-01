@@ -2,7 +2,9 @@
 #include <glib.h>
 #include "gtkutils.h"
 #include "gtkprintdialog.h"
+#include "gtkcupsoptions.h"
 #include "components/cmessage.h"
+#include <QHash>
 #include "cascapplicationmanagerwrapper.h"
 #include <string>
 #include <algorithm>
@@ -18,6 +20,10 @@
 
 typedef QPrinter::Unit QUnit;
 typedef uint16_t WORD;
+
+// Driver options last chosen per printer, preselected when the dialog opens
+// again for the same printer
+static QHash<QString, QStringList> s_last_cups_options;
 
 
 static gboolean on_entry_key_press(GtkWidget *wgt, GdkEventKey *event, gpointer) {
@@ -235,6 +241,7 @@ QDialog::DialogCode GtkPrintDialog::exec()
     {
         gtk_print_settings_set_printer(settings, (qt_printer_name == "") ?
                                            PDF_PRINTER_NAME : qt_printer_name.toUtf8().data());
+        CupsOptionsToGtkSettings(s_last_cups_options.value(qt_printer_name), settings);
         gtk_print_settings_set_resolution(settings, qt_resolution);
         gtk_print_settings_set_use_color(settings, (qt_color_mode == QPrinter::Color) ? TRUE : FALSE);
 
@@ -486,12 +493,18 @@ QDialog::DialogCode GtkPrintDialog::exec()
             auto path = QUrl::fromPercentEncoding(QByteArray(output_uri)).replace("file://", "");
             m_printer->setOutputFileName(path);
 
+            // Paper type, paper source, resolution and the other driver
+            // options, which QPrinter has no setters for
+            m_cups_options = CupsOptionsFromGtkSettings(settings);
+            s_last_cups_options.insert(m_printer->printerName(), m_cups_options);
+
             //gtk_print_settings_get_quality(settings);
             //gtk_print_settings_get_scale(settings);
             //gtk_print_settings_get_number_up(settings);
             //gtk_print_settings_get_number_up_layout(settings);
             //gtk_print_settings_get_dither(settings);
             //gtk_print_settings_get_finishings(settings);
+            g_object_unref(G_OBJECT(settings));
         }
         page_setup = gtk_print_unix_dialog_get_page_setup(GTK_PRINT_UNIX_DIALOG(dialog));
         {
@@ -585,6 +598,11 @@ void GtkPrintDialog::setFromTo(int from, int to)
     if (!m_page_ranges.isEmpty())
         m_page_ranges.clear();
     m_page_ranges.append(PageRanges(m_printer->fromPage(), m_printer->toPage()));
+}
+
+QStringList GtkPrintDialog::cupsOptions()
+{
+    return m_cups_options;
 }
 
 void GtkPrintDialog::accept()

@@ -157,6 +157,7 @@ elseif(UNIX AND NOT APPLE)
         src/platform_linux/xdgdesktopportal.cpp
         src/platform_linux/gtkfilechooser.cpp
         src/platform_linux/gtkprintdialog.cpp
+        src/platform_linux/gtkcupsoptions.cpp
         src/platform_linux/gtkutils.cpp
         src/platform_linux/linux_window_utils.cpp
         src/platform_linux/x11backend.cpp
@@ -175,6 +176,7 @@ elseif(UNIX AND NOT APPLE)
         src/platform_linux/xdgdesktopportal.h
         src/platform_linux/gtkfilechooser.h
         src/platform_linux/gtkprintdialog.h
+        src/platform_linux/gtkcupsoptions.h
         src/platform_linux/gtkutils.h
         src/platform_linux/linux_window_utils.h
         src/platform_linux/iplatformbackend.h
