@@ -30,6 +30,7 @@
 #ifndef __OS_WIN_XP
 # include "jumplist.h"
 # include "shellassoc.h"
+# include "assocargs.h"
 # include <shlobj_core.h>
 #endif
 
@@ -65,37 +66,18 @@ int main(int argc, char *argv[])
         return 0;
     } else
     if (_cmdArgs.contains("--assoc")) {
-        if (_cmdArgs.size() > 1) {
-            std::wstring assocLine = _cmdArgs.at(1).toStdWString();
-            size_t len = assocLine.length();
-            if (len == 0)
-                return 0;
-
-            std::vector<AssocPair> assocList;
-            wchar_t *buf = &assocLine[0];
-            if (buf[len - 1] == ';')
-                buf[len - 1] = '\0';
-
-            size_t last_sep_pos = 0;
-            wchar_t *it = buf;
-            while (1) {
-                while (*it != '\0' && *it != ';')
-                    it++;
-                wchar_t tmp = *it;
-                *it = '\0';
-                wchar_t *pair = buf + last_sep_pos;
-                if (wchar_t *colon = wcschr(pair, L':')) {
-                    *colon = L'\0';
-                    assocList.push_back({pair, colon + 1});
-                }
-                if (tmp == '\0')
-                    break;
-                last_sep_pos = it - buf + 1;
-                it++;
-            }
-            if (!assocList.empty())
-                SetUserFileAssoc(assocList);
+        const AssocArgs assocArgs = ParseAssocArgs(_cmdArgs);
+        // AssocPair points into these strings
+        std::vector<std::wstring> extensions, progIds;
+        for (const auto &pair : assocArgs.pairs) {
+            extensions.push_back(pair.first.toStdWString());
+            progIds.push_back(pair.second.toStdWString());
         }
+        std::vector<AssocPair> assocList;
+        for (size_t i = 0; i < extensions.size(); ++i)
+            assocList.push_back({extensions[i].c_str(), progIds[i].c_str()});
+        if (!assocList.empty())
+            SetUserFileAssoc(assocList, assocArgs.openDefaultApps);
         return 0;
     }
 #endif
