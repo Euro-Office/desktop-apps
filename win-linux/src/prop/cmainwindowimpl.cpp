@@ -166,6 +166,10 @@ void CMainWindowImpl::refreshAboutVersion()
 #endif
 #ifdef _EO_UPDATER
     AscAppManager::sendCommandTo(0, "updates:turn", "on");
+    // After app:version, which creates the About panel. WinSparkle has its
+    // own dialogs; the panel only needs the button.
+    QJsonObject _update_btn{{"text", QCoreApplication::translate("CUpdateManager", "Check for updates")}, {"action", "check"}};
+    AscAppManager::sendCommandTo(SEND_TO_ALL_START_PAGE, "updates:status", Utils::stringifyJson(QJsonObject{{"button", _update_btn}}));
 #endif
 
     AscAppManager::sendCommandTo(SEND_TO_ALL_START_PAGE, "settings:init", Utils::stringifyJson(_json_obj));

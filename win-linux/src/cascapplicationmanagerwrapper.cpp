@@ -1185,11 +1185,6 @@ void CAscApplicationManagerWrapper::onDocumentReady(int uid)
         updaterStarted = true;
         WinSparkle::init();
     }
-    if (uid < 0) {
-        // WinSparkle has its own dialogs; the About panel only needs the button
-        QJsonObject btn{{"text", QCoreApplication::translate("CUpdateManager", "Check for updates")}, {"action", "check"}};
-        sendCommandTo(SEND_TO_ALL_START_PAGE, "updates:status", Utils::stringifyJson(QJsonObject{{"button", btn}}));
-    }
 #endif
 
 #ifdef _WIN32
