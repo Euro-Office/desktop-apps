@@ -99,3 +99,12 @@ desktop_test(
     LIBS    desktopeditors_core
     SCOPE   unit
 )
+
+if(UNIX AND NOT APPLE)
+    # Driver options of the GTK print dialog (paper type, tray, resolution)
+    desktop_test(
+        NAME    desktopeditors_gtkcupsoptions_test
+        SOURCES ${CMAKE_CURRENT_LIST_DIR}/gtkcupsoptions_test.cpp ${DESKTOP_TEST_MAIN}
+        LIBS    desktopeditors_core
+    )
+endif()

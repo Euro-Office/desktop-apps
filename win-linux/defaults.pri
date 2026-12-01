@@ -219,6 +219,7 @@ core_linux {
                 $$PWD/src/platform_linux/xdgdesktopportal.h \
                 $$PWD/src/platform_linux/gtkfilechooser.h \
                 $$PWD/src/platform_linux/gtkprintdialog.h \
+                $$PWD/src/platform_linux/gtkcupsoptions.h \
                 $$PWD/src/platform_linux/gtkutils.h \
                 $$PWD/src/platform_linux/linux_window_utils.h \
                 $$PWD/extras/update-daemon/src/classes/csocket.h
@@ -232,6 +233,7 @@ core_linux {
                 $$PWD/src/platform_linux/xdgdesktopportal.cpp \
                 $$PWD/src/platform_linux/gtkfilechooser.cpp \
                 $$PWD/src/platform_linux/gtkprintdialog.cpp \
+                $$PWD/src/platform_linux/gtkcupsoptions.cpp \
                 $$PWD/src/platform_linux/gtkutils.cpp \
                 $$PWD/src/platform_linux/linux_window_utils.cpp \
                 $$PWD/extras/update-daemon/src/classes/csocket.cpp
