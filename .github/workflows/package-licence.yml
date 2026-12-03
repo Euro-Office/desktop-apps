@@ -8,6 +8,7 @@ on:
       - 'macos/Euro-Office/Resources/**'
       - 'win-linux/src/version.h'
       - 'win-linux/CMakeLists.txt'
+      - 'common/loginpage/src/panelabout.js'
       - 'win-linux/extras/*/src/version.h'
       - '.github/workflows/package-licence.yml'
   push:
@@ -19,6 +20,7 @@ on:
       - 'macos/Euro-Office/Resources/**'
       - 'win-linux/src/version.h'
       - 'win-linux/CMakeLists.txt'
+      - 'common/loginpage/src/panelabout.js'
       - 'win-linux/extras/*/src/version.h'
       - '.github/workflows/package-licence.yml'
 

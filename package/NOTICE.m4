@@ -36,18 +36,19 @@ request to euro-office-team@proton.me, for no more than the cost of providing
 it. This offer is valid for at least three years after we last distribute
 this version.
 
-The application uses Qt M4_QT_VERSION under the LGPL-3.0; 3DPARTYLICENSE has
-the texts of the LGPL-3.0 and the GNU GPL version 3. For Qt we offer the
-complete corresponding source code on request to euro-office-team@proton.me,
-for no more than the cost of providing it. This offer is valid for at least
-three years after we last distribute this version.
-
-Qt Multimedia's media backend uses FFmpeg M4_FFMPEG_VERSION under the
-LGPL-2.1-or-later; 3DPARTYLICENSE has its licence text. For FFmpeg we offer
-the complete corresponding source code on request to
+The Linux and Windows builds use Qt M4_QT_VERSION under the LGPL-3.0;
+3DPARTYLICENSE has the texts of the LGPL-3.0 and the GNU GPL version 3. For
+Qt we offer the complete corresponding source code on request to
 euro-office-team@proton.me, for no more than the cost of providing it. This
 offer is valid for at least three years after we last distribute this
 version.
+
+Qt Multimedia's media backend uses FFmpeg M4_FFMPEG_VERSION under the
+LGPL-2.1-or-later, with some files under permissive licences; 3DPARTYLICENSE
+has their texts. For FFmpeg we offer the complete corresponding source code
+on request to euro-office-team@proton.me, for no more than the cost of
+providing it. This offer is valid for at least three years after we last
+distribute this version.
 
 The complete corresponding source code is available at:
 https://github.com/Euro-Office
