@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.lv = {
     welWelcome: 'Esiet sveicināti __COMPANY_NAME__ Darbvirsmas Redaktoros!',
     welDescr: 'Strādājiet ar dokumentiem bezsaistē vai pieslēdziet komplektu savam mākonim: ownCloud, Nextcloud and more',

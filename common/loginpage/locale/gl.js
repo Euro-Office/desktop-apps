@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.gl = {
     welWelcome: 'Dámosche a benvida aos editores de escritorio __COMPANY_NAME__!',
     welDescr: 'Traballa en documentos sen conexión ou conecta a suite á túa nube: ownCloud, Nextcloud and more.',

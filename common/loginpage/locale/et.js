@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.et = {
     welWelcome: 'Tere tulemast __COMPANY_NAME__ Töölaua Redigeerijad!',
     welDescr: 'Tööta oma dokumentide kallal võrgust väljas või ühenda omale sobiliku pilvega: ownCloud, Nextcloud and more.',

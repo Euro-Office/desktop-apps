@@ -6,6 +6,9 @@
 //  Copyright © 2020 Ascensio System SIA. All rights reserved.
 //
 
+// SPDX-FileCopyrightText: Euro-Office contributors
+// Modified by Euro-Office contributors, see MODIFICATIONS.txt
+
 #ifndef ASCTabViewType_h
 #define ASCTabViewType_h
 

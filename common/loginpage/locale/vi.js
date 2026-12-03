@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.vi = {
     welWelcome: 'Chào mừng đến với __COMPANY_NAME__ Editors cho máy tính!',
     welDescr: 'Làm việc với các tài liệu khi không kết nối mạng hay kết nối bộ công cụ với đám mây của bạn: ownCloud, Nextcloud and more.',

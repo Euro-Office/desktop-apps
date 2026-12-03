@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 <TS version="2.1" language="da_DK">
 <context>
     <name>CAscApplicationManagerWrapper</name>

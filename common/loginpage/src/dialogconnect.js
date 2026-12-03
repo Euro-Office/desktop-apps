@@ -34,6 +34,11 @@
  */
 
 /*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
+/*
 *   Cloud login with the system browser, for providers with "auth": {"type": ...}
 *   in their config (loginpage/providers/<provider>/config.json).
 *

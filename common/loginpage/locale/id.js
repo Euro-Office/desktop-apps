@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.id = {
     welWelcome: 'Selamat Datang di __COMPANY_NAME__ Desktop Editors!',
     welDescr: 'Mengerjakan dokumen secara luring atau menghubungkannya ke cloud Anda: ownCloud, Nextcloud and more.',

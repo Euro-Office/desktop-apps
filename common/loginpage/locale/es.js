@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.es = {
     welWelcome: '¡Bienvenido a __COMPANY_NAME__ Desktop Editors!',
     welDescr: 'Trabaje en documentos «offline» o conecte la suite a su nube: ownCloud, Nextcloud and more.',

@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SPDX-FileCopyrightText: Euro-Office contributors
+  Modified by Euro-Office contributors, see MODIFICATIONS.txt
+-->
+
 <gresources>
   <gresource prefix="/">
     <file>icons/app-icon-eo.svg</file>

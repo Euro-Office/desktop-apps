@@ -6,6 +6,9 @@
 //  Copyright © 2018 Ascensio System SIA. All rights reserved.
 //
 
+// SPDX-FileCopyrightText: Euro-Office contributors
+// Modified by Euro-Office contributors, see MODIFICATIONS.txt
+
 #import "NSLayoutConstraint+Extensions.h"
 
 @implementation NSLayoutConstraint (Extensions)

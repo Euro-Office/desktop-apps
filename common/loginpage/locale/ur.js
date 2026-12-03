@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.ur = {
     welWelcome: '__COMPANY_NAME__ ڈیسک ٹاپ ایڈیٹرز میں خوش آمدید!',
     welDescr: 'دستاویزات پر آف لائن کام کریں یا سویٹ کو اپنے کلاؤڈ سے جوڑیں: __COMPANY_NAME__، ownCloud، Nextcloud',

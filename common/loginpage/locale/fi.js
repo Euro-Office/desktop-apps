@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.fi = {
     welWelcome: 'Tervetuloa __COMPANY_NAME__ Työpöytä Editoriin!',
     welDescr: 'Työskentele ilman verkkoyhteyttä tai yhdistä pilveesi: ownCloud, Nextcloud and more.',
