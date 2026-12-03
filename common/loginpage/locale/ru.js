@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.ru = {
     welWelcome: 'Добро пожаловать в __COMPANY_NAME__!',
     welDescr: 'Работайте с документами офлайн или подключитесь к облаку: ownCloud, Nextcloud and more.',

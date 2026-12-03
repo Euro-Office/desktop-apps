@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.hy = {
     welWelcome: 'Բարի գալուստ __COMPANY_NAME__ աշխատանքային սեղանի խմբագրիչներ',
     welDescr: 'Աշխատեք փաստաթղթերի վրա օֆֆլայն կամ միացրեք Ձեր փաթեթը Ձեր ամպին՝ ownCloud, Nextcloud and more.',

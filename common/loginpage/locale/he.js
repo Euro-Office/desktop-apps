@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.he = {
     welWelcome: 'ברוכים הבאים לעורכי שולחן העבודה של __COMPANY_NAME__!',
     welDescr: 'לעבוד על מסמכים במצב לא מקוון או לחבר את החבילה לענן שלך: ownCloud, Nextcloud and more.',

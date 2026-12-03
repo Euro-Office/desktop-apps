@@ -1,4 +1,9 @@
-﻿l10n.nl = {
+﻿/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
+l10n.nl = {
     welWelcome: 'Welkom bij __COMPANY_NAME__ Desktop Editors!',
     welDescr: 'Werk offline aan documenten of sluit de suite aan op uw cloud: ownCloud, Nextcloud and more.',
     welNeedHelp: 'Hulp nodig? Bezoek ons $1.',

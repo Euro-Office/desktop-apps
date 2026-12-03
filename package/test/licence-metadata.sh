@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: Euro-Office contributors
+
 # Renders debian/copyright and fails if the dropped logo term or the old
 # Section 7(a) warranty clause (not in the 9.4 terms) comes back, the 9.4
 # additional terms (7(b) notices, 7(e) trademarks) go missing or the SPDX

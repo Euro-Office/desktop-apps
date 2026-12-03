@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Euro-Office contributors
+# Modified by Euro-Office contributors, see MODIFICATIONS.txt
+
 PWD := $(shell pwd)
 
 COMPANY_NAME ?= Euro-Office

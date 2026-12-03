@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.no = {
     welWelcome: 'Velkommen til __COMPANY_NAME__ redigeringsprogrammer for PC!',
     welDescr: 'Arbeid med dokumenter offline eller koble suiten til din skykonto: ownCloud, Nextcloud and more.',

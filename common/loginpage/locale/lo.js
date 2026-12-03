@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.lo = {
     welWelcome: 'ຍິນດີຕ້ອນຮັບເຂົ້າສູ່ __COMPANY_NAME__!',
     welDescr: 'ໃຊ້ໄດ້ໂດຍບໍ່ມີເນັດ ຫຼືເຊື່ອມຕໍ່ເຂົ້າຄຣາວຂອງ: ownCloud, Nextcloud and more.',

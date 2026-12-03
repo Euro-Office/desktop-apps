@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.sl = {
     welWelcome: 'Dobrodošli pri __COMPANY_NAME__ namiznih urejevalnikih!',
     welDescr: 'Delaj z dokumenti brez povezave ali paket poveži s svojim oblakom: ownCloud, Nextcloud and more.',

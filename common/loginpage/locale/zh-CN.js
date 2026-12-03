@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.zh_CN = {
     welWelcome: '欢迎使用__COMPANY_NAME__桌面编辑软件！',
     welDescr: '脱机处理文档或连接套件到云：ownCloud, Nextcloud and more.',

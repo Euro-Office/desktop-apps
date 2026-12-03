@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.sq = {
     welWelcome: 'Mirësevini në __COMPANY_NAME__ Desktop Editors!',
     welDescr: 'Punoni me dokumente jashtë linje ose lidhni paketën me renë tuaj kompjuterike: ownCloud, Nextcloud and more.',

@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.da = {
     welWelcome: 'Velkommen til __COMPANY_NAME__ Skrivebordseditor!',
     welDescr: 'Arbejd på dokumenter offline, eller forbind pakken til din cloud: ownCloud, Nextcloud og flere.',

@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.ga = {
     welWelcome: 'Fáilte chuig __COMPANY_NAME__ Eagarthóirí Deisce!',
     welDescr: 'Oibrigh ar dhoiciméid as líne nó ceangail an tsraith le do scamall: ownCloud, Nextcloud and more.',
