@@ -64,6 +64,12 @@
     // Filled at build time from web-apps/build/about-html.mjs, see Gruntfile.js
     const _about = /*__ABOUT_HTML__*/{buildInfo: '', legal: ''};
 
+    // LGPL-2.1 section 6 and LGPL-3.0 section 4: the copyright notices of the
+    // libraries next to ours, with where their licences are. macOS uses neither.
+    const _lgplNotice = 'Uses Qt, &copy; The Qt Company Ltd., under the LGPL-3.0, and FFmpeg, &copy; the FFmpeg developers, ' +
+                        'under the LGPL-2.1-or-later. Their licences are in 3DPARTYLICENSE, the offer of their source code in NOTICE, ' +
+                        'both in the installation folder.';
+
     const version = function(commercial) {
         return commercial === true ? utils.Lang.strVersionCommercial : utils.Lang.strVersionCommunity;
     };
@@ -116,6 +122,7 @@
                                 <div class="about-field"><a class="ver-changelog link" draggable='false' target="popup" href=${_opts.changelog} l10n>${_lang.aboutChangelog}</a></div>
                                 <a class="ver-site link about-field" target="popup" href="${_opts.link}">${_opts.site}</a>
                                 <div class="about-legal">${_about.legal}</div>
+                                ${utils.isMacOS ? '' : `<div class="about-legal">${_lgplNotice}</div>`}
                             </div>                    
                         </div>`+
                         // '<div class="box-license flex-fill">'+

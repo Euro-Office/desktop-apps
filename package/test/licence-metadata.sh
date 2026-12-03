@@ -108,7 +108,7 @@ for t in 'permanent authorization for you to choose that version for the Library
 done
 # FFmpeg (Qt Multimedia's backend, shipped as shared libraries) is LGPL-2.1-or-later:
 # its LICENSE.md and the LGPL-2.1 text; Qt Multimedia's bundled code with its notices.
-for t in 'FFmpeg' 'Qt Multimedia third-party code' 'Copyright (c) 2022 Geraint Luff / Signalsmith Audio Ltd.' 'Copyright (c) 2006-2016, Matthew Conte'; do
+for t in 'FFmpeg' 'FFmpeg: code under other licences' 'This software is based in part on the work of the Independent JPEG Group.' 'Copyright (C) 1995-2022 Jean-loup Gailly and Mark Adler.' 'Boost Software License - Version 1.0 - August 17th, 2003' 'Qt Multimedia third-party code' 'Copyright (c) 2022 Geraint Luff / Signalsmith Audio Ltd.' 'Copyright (c) 2006-2016, Matthew Conte'; do
   grep -qxF -e "$t" "$out/3DPARTYLICENSE" || { echo "::error::the payload 3DPARTYLICENSE lacks '$t'"; exit 1; }
 done
 for t in 'In combination the LGPL v2.1+ applies to FFmpeg.' 'GNU LESSER GENERAL PUBLIC LICENSE Version 2.1, February 1999' 'used under the GNU Lesser General Public License version 2.1 or later (LGPL-2.1-or-later).'; do
@@ -210,9 +210,9 @@ offer='For these components we offer the complete corresponding source code on r
 tr -s ' \n' '  ' < "$out/NOTICE" | grep -qF "$offer" || { echo "::error::NOTICE lacks the written offer for the CEF components"; exit 1; }
 tr -s ' \n' '  ' < "$out/NOTICE" | grep -qF 'Chromium Embedded Framework (CEF) 1.2.3+gabc, based on Chromium 4.5.6.' \
   || { echo "::error::NOTICE does not name the CEF and Chromium version of core's pin"; exit 1; }
-tr -s ' \n' '  ' < "$out/NOTICE" | grep -qF 'The application uses Qt 6.7.8 under the LGPL-3.0; 3DPARTYLICENSE has the texts of the LGPL-3.0 and the GNU GPL version 3. For Qt we offer the complete corresponding source code on request to euro-office-team@proton.me, for no more than the cost of providing it. This offer is valid for at least three years after we last distribute this version.' \
+tr -s ' \n' '  ' < "$out/NOTICE" | grep -qF 'The Linux and Windows builds use Qt 6.7.8 under the LGPL-3.0; 3DPARTYLICENSE has the texts of the LGPL-3.0 and the GNU GPL version 3. For Qt we offer the complete corresponding source code on request to euro-office-team@proton.me, for no more than the cost of providing it. This offer is valid for at least three years after we last distribute this version.' \
   || { echo "::error::NOTICE lacks the written offer for Qt of core's pin"; exit 1; }
-tr -s ' \n' '  ' < "$out/NOTICE" | grep -qF "Qt Multimedia's media backend uses FFmpeg 9.8.7 under the LGPL-2.1-or-later; 3DPARTYLICENSE has its licence text. For FFmpeg we offer the complete corresponding source code on request to euro-office-team@proton.me, for no more than the cost of providing it. This offer is valid for at least three years after we last distribute this version." \
+tr -s ' \n' '  ' < "$out/NOTICE" | grep -qF "Qt Multimedia's media backend uses FFmpeg 9.8.7 under the LGPL-2.1-or-later, with some files under permissive licences; 3DPARTYLICENSE has their texts. For FFmpeg we offer the complete corresponding source code on request to euro-office-team@proton.me, for no more than the cost of providing it. This offer is valid for at least three years after we last distribute this version." \
   || { echo "::error::NOTICE lacks the written offer for FFmpeg of core's pin"; exit 1; }
 for pin in 'qt_version = None\nffmpeg_version = "9.8.7"' 'qt_version = "6.7.8"\nffmpeg_version = None'; do
   printf "$pin\n" > "$parts/core/Common/3dParty/qt/nc-build.py"
@@ -232,6 +232,11 @@ if [ -f "$superrepo/desktop-sdk/ChromiumBasedEditors/lib/package_mac_helpers.sh"
   grep -qF "/CREDITS.html\" \"\${OUT_DIR}/$credits\"" "$superrepo/desktop-sdk/ChromiumBasedEditors/lib/package_mac_helpers.sh" \
     || { echo "::error::the macOS staging dir does not get $credits"; exit 1; }
 fi
+# LGPL-2.1 section 6 and LGPL-3.0 section 4: the start page About shows the
+# Qt and FFmpeg copyright notices next to ours (not on macOS, which has neither).
+grep -qF "\${utils.isMacOS ? '' : \`<div class=\"about-legal\">\${_lgplNotice}</div>\`}" common/loginpage/src/panelabout.js \
+  && grep -qF "Uses Qt, &copy; The Qt Company Ltd., under the LGPL-3.0, and FFmpeg, &copy; the FFmpeg developers, " common/loginpage/src/panelabout.js \
+  || { echo "::error::the start page About lacks the Qt and FFmpeg copyright notices"; exit 1; }
 # Upstream files the stamp can't parse carry our notice by hand; REUSE.toml lists them.
 hand=$(sed -n '/our notice added by hand/,/^]/s/^ *"\(.*\)",*$/\1/p' REUSE.toml)
 [ -n "$hand" ] || { echo "::error::REUSE.toml lists no hand-noticed files"; exit 1; }
