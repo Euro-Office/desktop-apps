@@ -62,7 +62,7 @@ for repo in $repos; do mkdir "$parts/$repo"; record "$repo" > "$parts/$repo/MODI
 record DesktopEditors > "$parts/MODIFICATIONS.txt"
 mkdir -p "$parts/core/LICENSES" "$parts/core/Common/3dParty/cef" "$parts/core/Common/3dParty/qt"
 echo 'cef_version = "1.2.3+gabc+chromium-4.5.6"' > "$parts/core/Common/3dParty/cef/nc-build.py"
-echo 'qt_version = "6.7.8"' > "$parts/core/Common/3dParty/qt/nc-build.py"
+printf 'qt_version = "6.7.8"\nffmpeg_version = "9.8.7"\n' > "$parts/core/Common/3dParty/qt/nc-build.py"
 echo '- boost (core list)' > "$parts/core/3DPARTY.md"
 echo 'core licence text' > "$parts/core/LICENSES/BSL-1.0.txt"
 # Brands of the DesktopEditors build matrix (COMPANY_NAME = PRODUCT_NAME there).
@@ -105,6 +105,14 @@ done
 # Qt is LGPL-3.0: its full text and the GPL-3.0 text (LGPLv3 section 4), no Qt 5 entry.
 for t in 'permanent authorization for you to choose that version for the Library.' 'GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007' 'END OF TERMS AND CONDITIONS'; do
   tr -s ' \n' '  ' < "$out/3DPARTYLICENSE" | grep -qF -e "$t" || { echo "::error::the payload 3DPARTYLICENSE lacks the Qt licence text '$t'"; exit 1; }
+done
+# FFmpeg (Qt Multimedia's backend, shipped as shared libraries) is LGPL-2.1-or-later:
+# its LICENSE.md and the LGPL-2.1 text; Qt Multimedia's bundled code with its notices.
+for t in 'FFmpeg' 'Qt Multimedia third-party code' 'Copyright (c) 2022 Geraint Luff / Signalsmith Audio Ltd.' 'Copyright (c) 2006-2016, Matthew Conte'; do
+  grep -qxF -e "$t" "$out/3DPARTYLICENSE" || { echo "::error::the payload 3DPARTYLICENSE lacks '$t'"; exit 1; }
+done
+for t in 'In combination the LGPL v2.1+ applies to FFmpeg.' 'GNU LESSER GENERAL PUBLIC LICENSE Version 2.1, February 1999' 'used under the GNU Lesser General Public License version 2.1 or later (LGPL-2.1-or-later).'; do
+  tr -s ' \n' '  ' < "$out/3DPARTYLICENSE" | grep -qF -e "$t" || { echo "::error::the payload 3DPARTYLICENSE lacks the FFmpeg licence text '$t'"; exit 1; }
 done
 if grep -n 'Qt 5' "$out/3DPARTYLICENSE"; then
   echo "::error::3DPARTYLICENSE names Qt 5, the build links Qt 6"
@@ -166,6 +174,9 @@ if [ -f "$superrepo/build/macos/stage.sh" ]; then
     qt=$(sed -n 's/^qt_version = "\([0-9]*\)\..*"$/\1/p' "$qt_pin")
     grep -qxF "Qt $qt" package/common/license/3dparty/3DPARTYLICENSE \
       || { echo "::error::3DPARTYLICENSE does not name Qt '$qt' of core's pin"; exit 1; }
+    ffmpeg=$(sed -n 's/^ffmpeg_version = "\(.*\)"$/\1/p' "$qt_pin")
+    tr -s ' \n' '  ' < package/common/license/3dparty/3DPARTYLICENSE | grep -qF "from the FFmpeg $ffmpeg source." \
+      || { echo "::error::3DPARTYLICENSE does not have the FFmpeg texts of core's pin ($ffmpeg)"; exit 1; }
   else
     echo "no core checkout in $superrepo, skipping the Qt version check"
   fi
@@ -201,12 +212,16 @@ tr -s ' \n' '  ' < "$out/NOTICE" | grep -qF 'Chromium Embedded Framework (CEF) 1
   || { echo "::error::NOTICE does not name the CEF and Chromium version of core's pin"; exit 1; }
 tr -s ' \n' '  ' < "$out/NOTICE" | grep -qF 'The application uses Qt 6.7.8 under the LGPL-3.0; 3DPARTYLICENSE has the texts of the LGPL-3.0 and the GNU GPL version 3. For Qt we offer the complete corresponding source code on request to euro-office-team@proton.me, for no more than the cost of providing it. This offer is valid for at least three years after we last distribute this version.' \
   || { echo "::error::NOTICE lacks the written offer for Qt of core's pin"; exit 1; }
-echo 'qt_version = None' > "$parts/core/Common/3dParty/qt/nc-build.py"
-if make -B -C package notices SOURCE_ROOT="$parts" NOTICES_DIR="$out" >/dev/null 2>&1; then
-  echo "::error::NOTICE renders without core's Qt version"
-  exit 1
-fi
-echo 'qt_version = "6.7.8"' > "$parts/core/Common/3dParty/qt/nc-build.py"
+tr -s ' \n' '  ' < "$out/NOTICE" | grep -qF "Qt Multimedia's media backend uses FFmpeg 9.8.7 under the LGPL-2.1-or-later; 3DPARTYLICENSE has its licence text. For FFmpeg we offer the complete corresponding source code on request to euro-office-team@proton.me, for no more than the cost of providing it. This offer is valid for at least three years after we last distribute this version." \
+  || { echo "::error::NOTICE lacks the written offer for FFmpeg of core's pin"; exit 1; }
+for pin in 'qt_version = None\nffmpeg_version = "9.8.7"' 'qt_version = "6.7.8"\nffmpeg_version = None'; do
+  printf "$pin\n" > "$parts/core/Common/3dParty/qt/nc-build.py"
+  if make -B -C package notices SOURCE_ROOT="$parts" NOTICES_DIR="$out" >/dev/null 2>&1; then
+    echo "::error::NOTICE renders without core's Qt or FFmpeg version"
+    exit 1
+  fi
+done
+printf 'qt_version = "6.7.8"\nffmpeg_version = "9.8.7"\n' > "$parts/core/Common/3dParty/qt/nc-build.py"
 echo 'cef_version = None' > "$parts/core/Common/3dParty/cef/nc-build.py"
 if make -B -C package notices SOURCE_ROOT="$parts" NOTICES_DIR="$out" >/dev/null 2>&1; then
   echo "::error::NOTICE renders without core's CEF version"
