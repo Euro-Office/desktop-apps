@@ -96,6 +96,24 @@ TEST(FileDialogMimeCheck, AcceptsWebPAvifAndHeic)
     }
 }
 
+// What an older MIME database (EL8) sees in an AVIF or HEIF file
+TEST(FileDialogMimeCheck, GoesByTheExtensionForUnknownData)
+{
+    QTemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+
+    const QByteArray unknown("\x01\x02\x03\x04\xfe\xff\x00\x10", 8);
+    for (const char* name : {"photo.avif", "photo.HEIC", "photo.heif"}) {
+        const QString path = writeFile(dir, name, unknown);
+        ASSERT_FALSE(path.isEmpty());
+        EXPECT_TRUE(CFileDialogWrapper::hasMimeType(path, "image")) << name;
+        EXPECT_FALSE(CFileDialogWrapper::hasMimeType(path, "video")) << name;
+    }
+    const QString other = writeFile(dir, "data.bin", unknown);
+    ASSERT_FALSE(other.isEmpty());
+    EXPECT_FALSE(CFileDialogWrapper::hasMimeType(other, "image"));
+}
+
 TEST(FileDialogMimeCheck, RejectsOtherFiles)
 {
     QTemporaryDir dir;
