@@ -334,7 +334,13 @@ QString CFileDialogWrapper::imagePatterns(bool multiple)
 
 bool CFileDialogWrapper::hasMimeType(const QString& file, const QString& type)
 {
-    return QMimeDatabase().mimeTypeForFile(file).name().startsWith(type);
+    const QMimeType mime = QMimeDatabase().mimeTypeForFile(file);
+    if (mime.name().startsWith(type))
+        return true;
+    // Older MIME databases (shared-mime-info 1.9 on EL8) know neither AVIF nor
+    // HEIF, so such files come out as unknown data: go by the extension then
+    return mime.isDefault() && type == IMAGE_TYPE &&
+           imagePatterns(false).split(' ').contains("*." + QFileInfo(file).suffix().toLower());
 }
 
 QString CFileDialogWrapper::imageFilter(bool multiple, QString * selected) const
