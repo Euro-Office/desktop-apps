@@ -42,5 +42,12 @@ complete corresponding source code on request to euro-office-team@proton.me,
 for no more than the cost of providing it. This offer is valid for at least
 three years after we last distribute this version.
 
+Qt Multimedia's media backend uses FFmpeg M4_FFMPEG_VERSION under the
+LGPL-2.1-or-later; 3DPARTYLICENSE has its licence text. For FFmpeg we offer
+the complete corresponding source code on request to
+euro-office-team@proton.me, for no more than the cost of providing it. This
+offer is valid for at least three years after we last distribute this
+version.
+
 The complete corresponding source code is available at:
 https://github.com/Euro-Office
