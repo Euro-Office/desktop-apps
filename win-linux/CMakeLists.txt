@@ -306,7 +306,11 @@ function(desktopeditors_add_dependencies target scope)
     if(WIN32)
         target_link_libraries(${target} ${scope} libcef)
     else()
-        target_link_libraries(${target} ${scope} cef X11 dl pthread rt z)
+        # libcef must be a direct dependency loaded before libc: its localtime
+        # interceptor finds libc via dlsym(RTLD_NEXT) and deadlocks otherwise.
+        target_link_libraries(${target} ${scope}
+            "-Wl,--push-state,--no-as-needed" cef "-Wl,--pop-state"
+            X11 dl pthread rt z)
     endif()
 
     target_compile_definitions(${target} ${scope} COMMON_OPENSSL_BUILDING_INTERNAL)
