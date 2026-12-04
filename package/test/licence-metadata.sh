@@ -171,6 +171,8 @@ if [ -f "$superrepo/build/macos/stage.sh" ]; then
       grep -qxF "    COPY $src" "$superrepo/build/.docker/$f.bake.Dockerfile" \
         || { echo "::error::$f.bake.Dockerfile does not copy $src for the licence files"; exit 1; }
     done
+    grep -qF 'BUILD_COMMITS="${BUILD_COMMITS}"' "$superrepo/build/.docker/$f.bake.Dockerfile" \
+      || { echo "::error::$f.bake.Dockerfile does not pass BUILD_COMMITS to NOTICE"; exit 1; }
   done
   # 3DPARTYLICENSE names the Qt major version of core's pin.
   qt_pin=${QT_PIN:-$superrepo/core/Common/3dParty/qt/nc-build.py}
@@ -218,7 +220,14 @@ tr -s ' \n' '  ' < "$out/NOTICE" | grep -qF 'The Linux and Windows builds use Qt
   || { echo "::error::NOTICE lacks the written offer for Qt of core's pin"; exit 1; }
 tr -s ' \n' '  ' < "$out/NOTICE" | grep -qF "Qt Multimedia's media backend uses FFmpeg 9.8.7 under the LGPL-2.1-or-later, with some files under permissive licences; 3DPARTYLICENSE has their texts. For FFmpeg we offer the complete corresponding source code on request to euro-office-team@proton.me, for no more than the cost of providing it. This offer is valid for at least three years after we last distribute this version." \
   || { echo "::error::NOTICE lacks the written offer for FFmpeg of core's pin"; exit 1; }
-for pin in 'qt_version = None\nffmpeg_version = "9.8.7"' 'qt_version = "6.7.8"\nffmpeg_version = None'; do
+# NOTICE names the exact source of a build given its commits, else the org.
+grep -qxF 'https://github.com/Euro-Office' "$out/NOTICE" || { echo "::error::NOTICE without BUILD_COMMITS lacks the generic source line"; exit 1; }
+a=$(printf '1%.0s' {1..40}) b=$(printf '2%.0s' {1..40})
+make -B -C package notices SOURCE_ROOT="$parts" NOTICES_DIR="$out" PRODUCT_VERSION=9.4.0 BUILD_NUMBER=1 BUILD_COMMITS="DesktopEditors=$a core=$b "
+tr -s ' \n' '  ' < "$out/NOTICE" | grep -qF "source code of this version, 9.4.0-1, is commit $a of DesktopEditors: https://github.com/Euro-Office/DesktopEditors/tree/$a with its components at these commits: core $b The written offers above refer to this version." \
+  || { echo "::error::NOTICE does not name the source commits of the build"; exit 1; }
+make -B -C package notices SOURCE_ROOT="$parts" NOTICES_DIR="$out"
+for pin in 'qt_version = None\nffmpeg_version = "9.8.7"''qt_version = "6.7.8"\nffmpeg_version = None'; do
   printf "$pin\n" > "$parts/core/Common/3dParty/qt/nc-build.py"
   if make -B -C package notices SOURCE_ROOT="$parts" NOTICES_DIR="$out" >/dev/null 2>&1; then
     echo "::error::NOTICE renders without core's Qt or FFmpeg version"
