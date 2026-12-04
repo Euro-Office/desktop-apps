@@ -50,5 +50,14 @@ on request to euro-office-team@proton.me, for no more than the cost of
 providing it. This offer is valid for at least three years after we last
 distribute this version.
 
+ifelse(M4_SOURCE_COMMIT, `', `dnl
 The complete corresponding source code is available at:
 https://github.com/Euro-Office
+', `dnl
+The complete corresponding source code of this version, M4_PACKAGE_VERSION, is
+commit M4_SOURCE_COMMIT of M4_SOURCE_REPO:
+https://github.com/Euro-Office/M4_SOURCE_REPO/tree/M4_SOURCE_COMMIT
+with its components at these commits:
+M4_COMPONENT_COMMITS
+The written offers above refer to this version.
+')dnl

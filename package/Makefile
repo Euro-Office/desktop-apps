@@ -252,6 +252,9 @@ CEF_VERSION = $(shell sed -n 's/^cef_version = "\(.*+chromium-.*\)"$$/\1/p' $(CE
 QT_PIN_FILE = $(SOURCE_ROOT)/core/Common/3dParty/qt/nc-build.py
 QT_VERSION = $(shell sed -n 's/^qt_version = "\([0-9][0-9.]*\)"$$/\1/p' $(QT_PIN_FILE))
 FFMPEG_VERSION = $(shell sed -n 's/^ffmpeg_version = "\([0-9][0-9.]*\)"$$/\1/p' $(QT_PIN_FILE))
+# The commits of this build, product repo first, e.g.
+# "DesktopEditors=<sha> core=<sha> ...". Without them NOTICE names the org.
+SOURCE_COMMITS = $(subst =, ,$(BUILD_COMMITS))
 $(addsuffix /NOTICE,$(NOTICE_DIRS)) : NOTICE.m4 $(CEF_PIN_FILE) $(QT_PIN_FILE)
 	test -n '$(CEF_VERSION)' || { echo 'no cef_version in $(CEF_PIN_FILE)' >&2; exit 1; }
 	test -n '$(QT_VERSION)' || { echo 'no qt_version in $(QT_PIN_FILE)' >&2; exit 1; }
@@ -261,6 +264,10 @@ $(addsuffix /NOTICE,$(NOTICE_DIRS)) : NOTICE.m4 $(CEF_PIN_FILE) $(QT_PIN_FILE)
 		-D M4_FFMPEG_VERSION='$(FFMPEG_VERSION)' \
 		-D M4_CEF_VERSION='$(firstword $(subst +chromium-, ,$(CEF_VERSION)))' \
 		-D M4_CHROMIUM_VERSION='$(lastword $(subst +chromium-, ,$(CEF_VERSION)))' \
+		-D M4_PACKAGE_VERSION='$(PACKAGE_VERSION)' \
+		-D M4_SOURCE_REPO='$(word 1,$(SOURCE_COMMITS))' \
+		-D M4_SOURCE_COMMIT='$(word 2,$(SOURCE_COMMITS))' \
+		-D M4_COMPONENT_COMMITS="$$(printf '%s %s\n' $(wordlist 3,$(words $(SOURCE_COMMITS)),$(SOURCE_COMMITS)))" \
 		$< > $@
 
 $(addsuffix /MODIFICATIONS.txt,$(NOTICE_DIRS)) : combine-modifications.sh $(MODIFICATIONS_PARTS)
