@@ -8,7 +8,8 @@
 # License fields of the deb and rpm metadata regress, and
 # checks that the Windows copyright strings name Euro-Office contributors
 # and the Windows version info names Euro-Office, not ONLYOFFICE,
-# that the macOS copyright string has the NOTICE attribution wording and
+# that the macOS copyright strings keep Ascensio's copyright and the NOTICE
+# attribution wording and
 # that the deb and rpm ship a NOTICE with the ONLYOFFICE origin notice, and
 # checks the combined MODIFICATIONS.txt and where the packages and installers
 # ship it.
@@ -53,8 +54,8 @@ for f in win-linux/src/version.h win-linux/extras/update-daemon/src/version.h wi
   grep -q '^#define VER_COMPANYDOMAIN_STR *"https://github.com/Euro-Office\\0"' "$f" || { echo "::error::$f company domain is not https://github.com/Euro-Office"; exit 1; }
   ! grep -i '^#define VER_[A-Z_]*_STR .*onlyoffice' "$f" || { echo "::error::$f version info names ONLYOFFICE"; exit 1; }
 done
-for f in macos/Euro-Office/Resources/Euro-Office-arm/Info.plist macos/Euro-Office/Resources/Euro-Office-arm/en-GB.lproj/InfoPlist.strings; do
-  grep -qF 'Euro-Office is based on the original ONLYOFFICE software developed by Ascensio System SIA' "$f" || { echo "::error::$f lacks the ONLYOFFICE attribution wording"; exit 1; }
+for f in macos/Euro-Office/Resources/Euro-Office-arm/Info.plist $(grep -l NSHumanReadableCopyright macos/Euro-Office/Resources/Euro-Office-arm/*.lproj/InfoPlist.strings); do
+  grep -qF 'Copyright © Ascensio System SIA, Euro-Office contributors. Based on the original ONLYOFFICE software developed by Ascensio System SIA.' "$f" || { echo "::error::$f lacks the copyright and ONLYOFFICE attribution wording"; exit 1; }
 done
 parts=$(mktemp -d)
 out=$(mktemp -d)
