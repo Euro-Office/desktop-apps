@@ -676,7 +676,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Once Euro-Office has permission, document tabs will be able to ask you for access.</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>Euro-Office is based on the original ONLYOFFICE software developed by Ascensio System SIA</string>
+	<string>Copyright © Ascensio System SIA, Euro-Office contributors. Based on the original ONLYOFFICE software developed by Ascensio System SIA.</string>
 	<key>NSMainStoryboardFile</key>
 	<string>Main</string>
 	<key>NSMicrophoneUsageDescription</key>
