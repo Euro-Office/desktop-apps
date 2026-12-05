@@ -23,6 +23,11 @@
  *
  */
 
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 #ifndef WAYLANDBACKEND_H
 #define WAYLANDBACKEND_H
 

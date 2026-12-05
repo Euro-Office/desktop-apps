@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Euro-Office contributors
+# Modified by Euro-Office contributors, see MODIFICATIONS.txt
+
 
 QT      += core widgets
 QT      -= gui
@@ -50,7 +53,8 @@ build_xp {
 } else {
     HEADERS += \
         $$PWD/src/jumplist.h \
-        $$PWD/src/shellassoc.h
+        $$PWD/src/shellassoc.h \
+        $$PWD/src/assocargs.h
 
     SOURCES += \
         $$PWD/src/jumplist.cpp \
@@ -60,7 +64,6 @@ build_xp {
             -lshell32 \
             -ladvapi32 \
             -lcrypt32 \
-            -lRpcrt4 \
             -lole32
 }
 

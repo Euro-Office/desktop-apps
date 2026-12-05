@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.ja = {
     welWelcome: '__COMPANY_NAME__ デスクトップ エディターにようこそ!',
     welDescr: 'ドキュメントをオフラインで使用するか、お使いのクラウドへスイートを接続: ownCloud, Nextcloud and more.',

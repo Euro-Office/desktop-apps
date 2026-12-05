@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: Euro-Office contributors
+
 cmake_minimum_required(VERSION 3.21)
 
 
@@ -177,6 +180,16 @@ set_default_options(desktopeditors_core)
 add_executable(DesktopEditors src/main.cpp $<TARGET_OBJECTS:desktopeditors_core>)
 
 set_default_options(DesktopEditors)
+
+if(EO_UPDATER)
+    # PUBLIC: the unit tests link desktopeditors_core's objects too
+    target_link_libraries(desktopeditors_core PUBLIC winsparkle)
+    target_link_libraries(DesktopEditors PRIVATE winsparkle)
+    set_property(SOURCE src/cwinsparkle.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+        "EO_UPDATE_FEED_URL=\"${EO_UPDATE_FEED_URL}\""
+        "EO_UPDATE_PUBLIC_KEY=\"${EO_UPDATE_PUBLIC_KEY}\""
+        "EO_UPDATE_VERSION=L\"${EO_UPDATE_VERSION}\"")
+endif()
 
 if(WIN32)
     # On Windows the editor ships as editors.exe; DesktopEditors.exe is the
@@ -385,6 +398,10 @@ install(TARGETS
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
+if(EO_UPDATER)
+    install(FILES "$<TARGET_FILE:winsparkle>" DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()
+
 if(WIN32)
     install(TARGETS projicons RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     # Start menu / desktop shortcuts and the uninstall entry use {app}\app.ico
@@ -419,6 +436,12 @@ install(DIRECTORY "${CEF_RESOURCES_PATH}/"
     DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
+# Chromium's third-party credits, as the CEF distribution ships them
+install(FILES "${CEF_ROOT}/CREDITS.html"
+    DESTINATION ${CMAKE_INSTALL_BINDIR}
+    RENAME LICENSES.chromium.html
+)
+
 # ICU runtime for the main app
 if(WIN32)
     install(DIRECTORY "${ICU_INSTALL_DIR_ABS}/lib/"
@@ -434,20 +457,19 @@ endif()
 
 # Qt runtime
 #
-# The aqt Qt package is a full SDK (Quick, Qml, Designer, Sql, Test, ...,
+# The Qt prefix holds more than the app uses (Sql, Test, ShaderTools, ...,
 # plus debug DLLs on Windows), so only install what the app needs: the modules
 # it links, their transitive Qt dependencies and the plugins a desktop Widgets
 # app loads. Check with ldd/dumpbin after bumping Qt or linking a new module.
 #
-# Qt modules, by base name. Network and, on Linux, Qml/Quick are only pulled
-# in by the FFmpeg multimedia plugin.
+# Qt modules, by base name. Network is only pulled in by the FFmpeg
+# multimedia plugin. core's Qt build has no qtdeclarative, so no Qml/Quick.
 set(EO_QT_MODULES
     Core Gui Widgets Svg PrintSupport OpenGL OpenGLWidgets Concurrent
     Multimedia MultimediaWidgets Network)
 if(NOT WIN32)
     list(APPEND EO_QT_MODULES
-        DBus XcbQpa WaylandClient WlShellIntegration
-        Qml QmlMeta QmlModels QmlWorkerScript Quick)
+        DBus XcbQpa WaylandClient WlShellIntegration)
 endif()
 
 # Plugin directories installed as a whole. Leaves out e.g. sqldrivers,

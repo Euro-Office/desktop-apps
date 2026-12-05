@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.tr = {
     welWelcome: '__COMPANY_NAME__ Masaüstü Editörlerine Hoşgeldiniz!',
     welDescr: 'Belgeler üzerinde çevrimdışı çalışın veya suiti bulutunuza bağlayın: ownCloud, Nextcloud and more.',

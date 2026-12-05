@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.ko = {
     welWelcome: '__COMPANY_NAME__ 데스크톱 에디터에 오신 것을 환영합니다!',
     welDescr: '오프라인에서 문서 작업을 하시거나 클라우드에 도구 모음을 연결하세요: ownCloud, Nextcloud and more.',

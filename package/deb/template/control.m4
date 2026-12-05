@@ -1,3 +1,5 @@
+dnl SPDX-FileCopyrightText: Euro-Office contributors
+dnl Modified by Euro-Office contributors, see MODIFICATIONS.txt
 Source: M4_PACKAGE_NAME
 Section: editors
 Priority: optional
@@ -35,7 +37,12 @@ ifelse(M4_PACKAGE_EDITION, full,
   xdg-utils,
   libpulse0,
   libopengl0,
-  libnss3')
+  libegl1,
+  libnss3,
+  libatomic1,
+  libxcb-icccm4,
+  libxcb-keysyms1,
+  libxcb-shape0')
 Recommends: ttf-mscorefonts-installer, fonts-takao-gothic 
 ifelse(M4_WITH_HELP, 1,Suggests: M4_PACKAGE_NAME-help
 ,)dnl

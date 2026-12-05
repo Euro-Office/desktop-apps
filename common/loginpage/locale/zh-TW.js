@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.zh_TW = {
     welWelcome: '歡迎使用 __COMPANY_NAME__ 桌面編輯器！',
     welDescr: '以離線方式在文件上工作，或將套件連線至您的雲端：ownCloud, Nextcloud and more',

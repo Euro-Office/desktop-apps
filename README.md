@@ -1,9 +1,5 @@
 # Desktop apps: Frontend
 
-<p align="center"> 
-  <a href="http://www.gnu.org/licenses/agpl-3.0.html"><img alt="License" src="https://img.shields.io/badge/License-AGPL%20v3.0-green?style=for-the-badge"></a>  
-</p> 
-
 This repo contains the frontend for [Desktop Editors](https://github.com/Euro-Office/DesktopEditors) which builds the program interface. [Desktop Editors](https://github.com/Euro-Office/DesktopEditors) is a free and open-source office suite that works offline on your Windows, Linux, and macOS computer. It offers maximum compatibility with Microsoft Office formats (DOCX, XLSX, PPTX) and allows you to connect to the cloud for real-time collaboration.
 
 ## **Why choose Desktop Editors? ✨**
@@ -22,3 +18,9 @@ This repo contains the frontend for [Desktop Editors](https://github.com/Euro-Of
 This repository (`desktop-apps`) contains the frontend shell for the Desktop Editors. The core editing engine and conversion components are located in the main [DesktopEditors](https://github.com/Euro-Office/DesktopEditors) repository.
 
 In a DesktopEditors checkout, `scripts/build.sh` (Linux, macOS) and `scripts/build.ps1` (Windows) build this repository against core. They download the prebuilt core for the `core` checkout when the build cache has it, and build core first otherwise, or when `core` has local changes. Options: `scripts/build.sh --help`, `Get-Help scripts\build.ps1`.
+
+## Origin and licence
+
+Desktop apps is based on the original ONLYOFFICE software developed by Ascensio System SIA ([ONLYOFFICE/desktop-apps](https://github.com/ONLYOFFICE/desktop-apps)). Euro-Office is not affiliated with, endorsed by, or sponsored by Ascensio System SIA. ONLYOFFICE is a trademark of Ascensio System SIA.
+
+Desktop apps is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0-only) with the additional terms under its Section 7 in [LICENSE](LICENSE): retention of notices and attribution, modification notices, legal notices in user interfaces, no trademark licence, and CC BY-SA 4.0 for non-code content. The changes made by the Euro-Office contributors are tracked in the git history, see `MODIFICATIONS.txt`.

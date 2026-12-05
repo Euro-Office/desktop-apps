@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Euro-Office contributors
+# Modified by Euro-Office contributors, see MODIFICATIONS.txt
+
 PWD := $(shell pwd)
 
 COMPANY_NAME ?= Euro-Office
@@ -76,6 +79,7 @@ LINUX_DEPS += build/main/usr/share/licenses/$(PACKAGE_NAME)/LICENSE
 LINUX_DEPS += build/main/usr/share/licenses/$(PACKAGE_NAME)/3DPARTYLICENSE
 LINUX_DEPS += build/main/usr/share/licenses/$(PACKAGE_NAME)/LICENSE-CC.txt
 LINUX_DEPS += build/main/usr/share/licenses/$(PACKAGE_NAME)/NOTICE
+LINUX_DEPS += build/main/usr/share/licenses/$(PACKAGE_NAME)/MODIFICATIONS.txt
 
 DEB_DEPS += $(CHANGELOG_DEB)
 DEB_DEPS += deb/build/debian/compat
@@ -112,7 +116,7 @@ M4_PARAMS += -D M4_DEB_ARCH='$(DEB_ARCH)'
 M4_PARAMS += -D M4_WITH_HELP='$(WITH_HELP)'
 CURRENT_YEAR := $(shell date +"%Y")
 M4_PARAMS += -D M4_CURRENT_YEAR=$(CURRENT_YEAR)
-M4_PARAMS += -D M4_CONTRIBUTORS_YEARS=$(if $(filter 2026,$(CURRENT_YEAR)),2026,2026-$(CURRENT_YEAR))
+M4_PARAMS += -D M4_CONTRIBUTORS_YEARS=2025-$(CURRENT_YEAR)
 
 M4_DEB_PARAMS = $(M4_PARAMS)
 M4_DEB_PARAMS += -D M4_PACKAGE_VERSION='$(PACKAGE_VERSION)$(DEB_RELEASE_SUFFIX)'
@@ -177,11 +181,9 @@ build : $(LINUX_DEPS)
 	mkdir -p $@/main/opt/$(DESKTOPEDITORS_PREFIX)
 	cp -rft $@/main/opt/$(DESKTOPEDITORS_PREFIX) $(SOURCE_DIR)/desktopeditors/*
 	chmod 755 $@/main/opt/$(DESKTOPEDITORS_PREFIX)/DesktopEditors
+	install -m 644 -D $(SOURCE_DIR)/desktopeditors/LICENSES.chromium.html $@/main/usr/share/licenses/$(PACKAGE_NAME)/LICENSES.chromium.html
 
-ifneq ($(PACKAGE_EDITION), commercial)
-	cp -f $(BRANDING_DIR)/common/license/$(PACKAGE_EDITION)/LICENSE.txt \
-		$@/main/opt/$(DESKTOPEDITORS_PREFIX)/LICENSE.txt
-else
+ifeq ($(PACKAGE_EDITION), commercial)
 	cp -f $(BRANDING_DIR)/common/license/$(PACKAGE_EDITION)/LICENSE.txt \
 		$@/main/opt/$(DESKTOPEDITORS_PREFIX)/EULA.txt
 endif
@@ -219,11 +221,57 @@ build/main/usr/share/icons/hicolor/%/apps/$(DESKTOPEDITORS_EXEC).png : $(BRANDIN
 LICENSE_FILE = $(BRANDING_DIR)/common/license/$(PACKAGE_EDITION)/LICENSE.txt
 CC_LICENSE_FILE = common/license/opensource/LICENSE-CC.txt
 build/main/usr/share/licenses/$(PACKAGE_NAME)/LICENSE : $(LICENSE_FILE)
-build/main/usr/share/licenses/$(PACKAGE_NAME)/3DPARTYLICENSE : $(BRANDING_DIR)/common/license/3dparty/3DPARTYLICENSE
 build/main/usr/share/licenses/$(PACKAGE_NAME)/LICENSE-CC.txt : $(CC_LICENSE_FILE)
 
-build/main/usr/share/licenses/$(PACKAGE_NAME)/NOTICE : NOTICE.m4
-	mkdir -p $(@D) && m4 $(M4_PARAMS) $< > $@
+# Records of the repos whose code the desktop bundle ships, in the
+# DesktopEditors checkout layout (SOURCE_ROOT is the superrepo root).
+SOURCE_ROOT ?= ../..
+MODIFICATIONS_PARTS ?= $(foreach repo,core sdkjs web-apps sdkjs-forms desktop-sdk desktop-apps,$(SOURCE_ROOT)/$(repo)/MODIFICATIONS.txt) $(SOURCE_ROOT)/MODIFICATIONS.txt
+# NOTICES_DIR: the licence files, NOTICE and MODIFICATIONS.txt for the
+# Windows and macOS payload.
+NOTICES_DIR ?= build/notices
+NOTICE_DIRS = build/main/usr/share/licenses/$(PACKAGE_NAME) $(NOTICES_DIR)
+
+notices : $(addprefix $(NOTICES_DIR)/,LICENSE LICENSE-CC.txt 3DPARTYLICENSE NOTICE MODIFICATIONS.txt)
+
+$(NOTICES_DIR)/LICENSE : $(LICENSE_FILE)
+$(NOTICES_DIR)/LICENSE-CC.txt : $(CC_LICENSE_FILE)
+$(NOTICES_DIR)/LICENSE $(NOTICES_DIR)/LICENSE-CC.txt :
+	mkdir -p $(@D) && cp $< $@
+
+# The desktop list, then core's list and the licence texts it ships.
+$(addsuffix /3DPARTYLICENSE,$(NOTICE_DIRS)) : $(BRANDING_DIR)/common/license/3dparty/3DPARTYLICENSE $(SOURCE_ROOT)/core/3DPARTY.md $(SOURCE_ROOT)/core/LICENSES
+	mkdir -p $(@D) && { cat $<; for f in $(SOURCE_ROOT)/core/3DPARTY.md $(SOURCE_ROOT)/core/LICENSES/*; do \
+		printf '\n\n%s\n\n' "$${f#$(SOURCE_ROOT)/}" && cat "$$f" || exit 1; done; } > $@.tmp && mv $@.tmp $@
+
+# The CEF build core pins, e.g. 156.0.15+gcf671c0+chromium-156.0.8078.80
+CEF_PIN_FILE = $(SOURCE_ROOT)/core/Common/3dParty/cef/nc-build.py
+CEF_VERSION = $(shell sed -n 's/^cef_version = "\(.*+chromium-.*\)"$$/\1/p' $(CEF_PIN_FILE))
+# The Qt and FFmpeg versions core pins and builds from source for Linux and
+# Windows, e.g. 6.12.0 and 9.0.1 (macOS doesn't use Qt)
+QT_PIN_FILE = $(SOURCE_ROOT)/core/Common/3dParty/qt/nc-build.py
+QT_VERSION = $(shell sed -n 's/^qt_version = "\([0-9][0-9.]*\)"$$/\1/p' $(QT_PIN_FILE))
+FFMPEG_VERSION = $(shell sed -n 's/^ffmpeg_version = "\([0-9][0-9.]*\)"$$/\1/p' $(QT_PIN_FILE))
+# The commits of this build, product repo first, e.g.
+# "DesktopEditors=<sha> core=<sha> ...". Without them NOTICE names the org.
+SOURCE_COMMITS = $(subst =, ,$(BUILD_COMMITS))
+$(addsuffix /NOTICE,$(NOTICE_DIRS)) : NOTICE.m4 $(CEF_PIN_FILE) $(QT_PIN_FILE)
+	test -n '$(CEF_VERSION)' || { echo 'no cef_version in $(CEF_PIN_FILE)' >&2; exit 1; }
+	test -n '$(QT_VERSION)' || { echo 'no qt_version in $(QT_PIN_FILE)' >&2; exit 1; }
+	test -n '$(FFMPEG_VERSION)' || { echo 'no ffmpeg_version in $(QT_PIN_FILE)' >&2; exit 1; }
+	mkdir -p $(@D) && m4 $(M4_PARAMS) \
+		-D M4_QT_VERSION='$(QT_VERSION)' \
+		-D M4_FFMPEG_VERSION='$(FFMPEG_VERSION)' \
+		-D M4_CEF_VERSION='$(firstword $(subst +chromium-, ,$(CEF_VERSION)))' \
+		-D M4_CHROMIUM_VERSION='$(lastword $(subst +chromium-, ,$(CEF_VERSION)))' \
+		-D M4_PACKAGE_VERSION='$(PACKAGE_VERSION)' \
+		-D M4_SOURCE_REPO='$(word 1,$(SOURCE_COMMITS))' \
+		-D M4_SOURCE_COMMIT='$(word 2,$(SOURCE_COMMITS))' \
+		-D M4_COMPONENT_COMMITS="$$(printf '%s %s\n' $(wordlist 3,$(words $(SOURCE_COMMITS)),$(SOURCE_COMMITS)))" \
+		$< > $@
+
+$(addsuffix /MODIFICATIONS.txt,$(NOTICE_DIRS)) : combine-modifications.sh $(MODIFICATIONS_PARTS)
+	mkdir -p $(@D) && ./combine-modifications.sh $(MODIFICATIONS_PARTS) > $@.tmp && mv $@.tmp $@
 
 build/main/usr/share/licenses/% :
 	install -m 644 -D $< $@
@@ -398,4 +446,4 @@ $(DESKTOP_FILES) :
 %/$(PACKAGE_NAME).spec : %/package.spec 
 	cp $< $@
 
-.PHONY : all clean deb rpm rpm-suse tar
+.PHONY : all clean deb rpm rpm-suse tar notices

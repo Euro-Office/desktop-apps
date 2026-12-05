@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.uk = {
     welWelcome: 'Ласкаво просимо до десктопних редакторів __COMPANY_NAME__!',
     welDescr: 'Працюйте над документами в автономному режимі чи підключіть програмний комплекс до хмари __COMPANY_NAME__, ownCloud або Nextcloud.',

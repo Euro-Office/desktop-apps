@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.sr_Latn_RS = {
     welWelcome: 'Dobro došli u __COMPANY_NAME__ Desktop Uređivače!',
     welDescr: 'Radite na dokumentima oflajn ili konektujte paket na svoj oblak: ownCloud, Nextcloud and more.',

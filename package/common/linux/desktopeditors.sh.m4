@@ -1,4 +1,6 @@
 #!/bin/sh
+dnl SPDX-FileCopyrightText: Euro-Office contributors
+dnl Modified by Euro-Office contributors, see MODIFICATIONS.txt
 include(defines.m4)dnl
 
 copy_templates() {

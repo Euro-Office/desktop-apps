@@ -1,4 +1,7 @@
-﻿; -- Installer Common --
+﻿; SPDX-FileCopyrightText: Euro-Office contributors
+; Modified by Euro-Office contributors, see MODIFICATIONS.txt
+
+; -- Installer Common --
 
 #ifndef BRANDING_DIR
 #define BRANDING_DIR '.'
@@ -208,13 +211,11 @@ Source: "{#BUILD_DIR}\desktop\*.dll"; DestDir: {app}; Flags: recursesubdirs sign
 Source: "package.config"; DestDir: {app}\converter;
 #if PACKAGE_EDITION == "Enterprise"
 Source: "{#BRANDING_DIR}\..\common\license\commercial\LICENSE.txt"; DestDir: {app}; DestName: "EULA.txt";
-#else
-Source: "{#BRANDING_DIR}\..\common\license\opensource\LICENSE.txt"; DestDir: {app};
 #endif
-Source: "{#BRANDING_DIR}\..\common\license\3dparty\3DPARTYLICENSE"; DestDir: {app};
 
 [InstallDelete]
 Type: filesandordirs; Name: {app}\editors\sdkjs-plugins
+Type: files; Name: "{app}\LICENSE.txt"
 Type: files; Name: "{commondesktop}\{#sOldAppIconName}.lnk"; Tasks: desktopicon;
 Type: files; Name: "{group}\{#sOldAppIconName}.lnk";
 
@@ -239,7 +240,7 @@ Name: "{group}\{cm:jumpDOCXF}"; IconFilename: "{app}\{#iconsExe}"; IconIndex: 17
 ;Filename: {app}\{#NAME_EXE_OUT}; Description: {cm:Launch,{#sAppName}}; Flags: postinstall nowait skipifsilent;
 Filename: {app}\{#iconsExe}; Description: {cm:Launch,{#sAppName}}; Flags: postinstall nowait skipifsilent runasoriginaluser;
 ;Filename: http://www.onlyoffice.com/remove-portal-feedback-form.aspx; Description: Visit website; Flags: postinstall shellexec nowait
-;Filename: ms-settings:defaultapps; Description: {cm:runOpenDefaultApps}; Flags:postinstall shellexec nowait unchecked; MinVersion: 10.0.10240;
+Filename: {code:GetDefaultAppsUri}; Description: {cm:runOpenDefaultApps}; Flags: postinstall shellexec nowait skipifsilent runasoriginaluser; MinVersion: 10.0.10240; Check: IsDefaultAppsStepNeeded
 
 [Ini]
 ;Filename: {app}\opts; Section: app; Key: lang; String: {language};

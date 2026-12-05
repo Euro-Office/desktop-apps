@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.da = {
     welWelcome: 'Velkommen til __COMPANY_NAME__ Skrivebordseditor!',
     welDescr: 'Arbejd på dokumenter offline, eller forbind pakken til din cloud: ownCloud, Nextcloud og flere.',
@@ -31,23 +36,24 @@ l10n.da = {
     linkCreatePortal: 'Opret en __COMPANY_NAME__ cloud',
     linkResend: 'Send koden igen',
     linkChangePhone: 'Ændre telefonnummer',
-    loginTitleStart: 'Forbind til cloud office',
+    loginTitleStart: 'Forbind til cloud',
     loginTitleConnectTo: 'Log ind på $1',
     loginTitleAssignPhone: 'Indtast mobiltelefonnummer',
     loginTitleApplyCode: 'Bekræft telefonnummer',
     errLogin: 'Forkert e-mail eller adgangskode',
-    errLoginPortal: 'Kontrollér URL til cloudkontoret',
+    errLoginPortal: 'Kontrollér serveradressen',
     errLoginEmail: 'Kontrollér e-mailadressen',
     errLoginServer: 'Forkert svar fra serveren under login',
     errLoginAuth: 'Fejl ved forespørgsel om brugeroplysninger',
     errLoginPass: 'Kontrollér adgangskoden',
     errLoginWrongPhone: 'Forkert telefonnummerformat',
-    pshPortal: 'URL til cloudkontor',
+    pshPortal: 'Serveradresse',
+    txtSelectCloud: 'Vælg en cloud',
     pshEmail: 'e-mail',
     pshPass: 'adgangskode',
     pshPhone: 'telefonnummer',
     pshCode: 'kode fra tekstbesked',
-    loginNoteAssignPhone: 'To-faktor-godkendelse er slået til for at give din __COMPANY_NAME__ cloud ekstra sikkerhed. Indtast dit mobiltelefonnummer for at fortsætte arbejdet i cloudkontoret. Mobiltelefonnummeret skal indtastes i internationalt format med landekode.',
+    loginNoteAssignPhone: 'To-faktor-godkendelse er slået til for at give din __COMPANY_NAME__ cloud ekstra sikkerhed. Indtast dit mobiltelefonnummer for at fortsætte arbejdet i din cloud. Mobiltelefonnummeret skal indtastes i internationalt format med landekode.',
     loginNoteApplyCode: 'To-faktor-godkendelse er slået til. Koden er sendt til nummeret $1.',
     newDoc: 'Dokument',
     newXlsx: 'Regneark',

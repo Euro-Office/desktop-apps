@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.ar_SA = {
     welWelcome: 'مرحبًا بك في محرر __COMPANY_NAME__ لسطح المكتب!',
     welDescr: 'اعمل على مستنداتك بدون اتصال أو اتصل بسحابتك: ownCloud, Nextcloud and more.',

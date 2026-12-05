@@ -1,10 +1,17 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: Euro-Office contributors
+
 name: Package licence metadata
 
 on:
   pull_request:
     paths:
       - 'package/**'
+      - 'macos/Euro-Office.xcodeproj/project.pbxproj'
+      - 'macos/Euro-Office/Resources/**'
       - 'win-linux/src/version.h'
+      - 'win-linux/CMakeLists.txt'
+      - 'common/loginpage/src/panelabout.js'
       - 'win-linux/extras/*/src/version.h'
       - '.github/workflows/package-licence.yml'
   push:
@@ -12,7 +19,11 @@ on:
       - main
     paths:
       - 'package/**'
+      - 'macos/Euro-Office.xcodeproj/project.pbxproj'
+      - 'macos/Euro-Office/Resources/**'
       - 'win-linux/src/version.h'
+      - 'win-linux/CMakeLists.txt'
+      - 'common/loginpage/src/panelabout.js'
       - 'win-linux/extras/*/src/version.h'
       - '.github/workflows/package-licence.yml'
 

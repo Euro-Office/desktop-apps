@@ -1,4 +1,9 @@
-﻿l10n.boxNoConnect.da = {
+﻿/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
+l10n.boxNoConnect.da = {
     msgNoConn: 'Internetforbindelsen mislykkedes...',
     msgNoConnDesc: 'Kontrollér forbindelsen',
     msgFileNoConn: 'Kontrollér din internetforbindelse',

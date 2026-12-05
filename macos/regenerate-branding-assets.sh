@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: Euro-Office contributors
+
 # Regenerates the macOS app icon and title-bar icon PNGs from source SVGs.
 # Defaults to the Euro-Office SVG source art already shipped for win-linux
 # (desktop-apps/win-linux/res/icons) - re-run with no arguments if those ever

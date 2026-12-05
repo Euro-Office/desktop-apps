@@ -55,7 +55,7 @@ jobs:
             exit 0
           fi
           pattern='^(feat|fix)(\([^)]+\))?!?: '
-          if ! [[ "$PR_TITLE" =~ $pattern ]]; then
+          if ! [[ "${PR_TITLE#\[*\] }" =~ $pattern ]]; then
             echo "Not a feat or fix PR, no tests required."
             exit 0
           fi
