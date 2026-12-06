@@ -78,6 +78,20 @@ desktop_test(
 )
 
 desktop_test(
+    NAME    desktopeditors_editortools_test
+    SOURCES ${CMAKE_CURRENT_LIST_DIR}/editortools_test.cpp ${DESKTOP_TEST_MAIN}
+    LIBS    desktopeditors_core
+    SCOPE   unit
+)
+
+desktop_test(
+    NAME    desktopeditors_appmanager_test
+    SOURCES ${CMAKE_CURRENT_LIST_DIR}/appmanager_test.cpp ${DESKTOP_TEST_MAIN}
+    LIBS    desktopeditors_core
+    SCOPE   unit
+)
+
+desktop_test(
     NAME    desktopeditors_filedialog_test
     SOURCES ${CMAKE_CURRENT_LIST_DIR}/filedialog_test.cpp ${DESKTOP_TEST_MAIN}
     LIBS    desktopeditors_core
