@@ -1,0 +1,24 @@
+{
+    "provider": "kibi",
+    "name": "Kibi Connect",
+    "check": {
+        "url": "/api/v2/auth/eurooffice-desktop/status"
+    },
+    "editorPage": "regex:^https?://[^/]+/(documents|kibi-office/edit)/[0-9a-z]{26}(?:[/?#]|$)",
+    "editorFrameSize": "finite",
+    "startPage": "/",
+    "auth": {
+        "type": "kibi"
+    },
+    "order": 9,
+    "icons": {
+        "themeLight":{
+            "connectionsList": "./assets/listicon.svg",
+            "buttonLogo": "./assets/buttonlogo.svg"
+        },
+        "themeDark": {
+            "connectionsList": "./assets/listicon_dark.svg",
+            "buttonLogo": "./assets/buttonlogo_dark.svg"
+        }
+    }
+}
