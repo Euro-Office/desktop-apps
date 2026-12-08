@@ -23,6 +23,7 @@ function fakeDesktopEditor() {
         GetSupportCryptoModes: () => [],
         setCookie: () => setTimeout(() => window.on_set_cookie && window.on_set_cookie()),
         checkAuth: () => {},
+        updateClouds: () => {},
     };
 }
 
