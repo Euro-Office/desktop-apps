@@ -33,6 +33,11 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 #include "ceditortools.h"
 #include "qascprinter.h"
 #include "components/cprintprogress.h"
@@ -458,7 +463,7 @@ namespace CEditorTools
                 std::wstring app_scheme = AscAppManager::getInstance().GetExternalSchemeName();
                 if ( !app_scheme.empty() ) {
                     std::wstring app_action_open = app_scheme + L"//open|";
-                    if (opts.wurl.rfind(app_action_open) == 0) {
+                    if (opts.wurl.rfind(app_action_open, 0) == 0) {
                         url.clear();
                     }
                 }
