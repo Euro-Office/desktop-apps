@@ -59,6 +59,12 @@ desktop_test(
 )
 
 desktop_test(
+    NAME    desktopeditors_langater_test
+    SOURCES ${CMAKE_CURRENT_LIST_DIR}/langater_test.cpp ${DESKTOP_TEST_MAIN}
+    LIBS    desktopeditors_core
+)
+
+desktop_test(
     NAME    desktopeditors_providers_test
     SOURCES ${CMAKE_CURRENT_LIST_DIR}/providers_test.cpp ${DESKTOP_TEST_MAIN}
     LIBS    desktopeditors_core
