@@ -75,14 +75,12 @@ if (-not $CorePackage) {
 }
 $CorePackage = (Resolve-Path $CorePackage).Path
 
-$features = if ($Tests) { 'desktop-editors;tests' } else { 'desktop-editors' }
 $configureArgs = @(
     '-G', 'Ninja', '-S', "$Apps\win-linux", '-B', "$BuildDir\desktop",
     '-DCMAKE_BUILD_TYPE=Release',
     "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT\scripts\buildsystems\vcpkg.cmake",
     '-DVCPKG_MANIFEST_MODE=ON',
     "-DVCPKG_MANIFEST_DIR=$Core",
-    "-DVCPKG_MANIFEST_FEATURES=$features",
     "-DEO_BUILD_TESTS=$(if ($Tests) { 'ON' } else { 'OFF' })",
     "-DEO_CORE_PREBUILT_DIR=$CorePackage",
     "-DEO_CORE_3RD_PARTY_DIR=$thirdParty"

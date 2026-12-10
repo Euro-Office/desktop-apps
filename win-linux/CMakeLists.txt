@@ -25,7 +25,7 @@ set(BUILD_DESKTOP TRUE CACHE INTERNAL "tell common to prepare third party for de
 # defines the core targets, so the add_subdirectory() blocks below are skipped
 include(${CORE_ROOT_DIR}/common.cmake)
 
-# Unit tests, see tests/README.md. Needs the vcpkg 'tests' manifest feature.
+# Unit tests, see tests/README.md.
 option(EO_BUILD_TESTS "Build the desktop-apps and desktop-sdk unit tests" OFF)
 if(EO_BUILD_TESTS)
     # Before the desktop-sdk subdirectories below, so their tests are
@@ -589,14 +589,6 @@ install(DIRECTORY "${EO_CORE_OUTPUT_DIR}/"
     USE_SOURCE_PERMISSIONS
     DESTINATION ${CMAKE_INSTALL_BINDIR}/converter
 )
-
-# Boost: on Windows it's static (linked into the binaries) — nothing to install
-if(NOT WIN32)
-    install(DIRECTORY "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/boost/linux_64/lib/"
-        DESTINATION ${CMAKE_INSTALL_BINDIR}/converter
-        FILES_MATCHING PATTERN "lib*.so*"
-    )
-endif()
 
 if(EO_BUILD_TESTS)
     add_subdirectory(tests)
