@@ -3,14 +3,16 @@
 
 // src/panelconnect.js + src/dialogconnect.js: a cloud connected with the
 // system browser stays in the Clouds list, even when its page never reports
-// "portal:login" (Nextcloud without the eurooffice app).
+// "portal:login" (Nextcloud without the eurooffice app). The page also tells
+// the SDK when a cloud is added or removed (sdk.updateClouds), lists the kept
+// clouds once at start (sdk.clouds) and opens the connect dialog for addCloud.
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadScripts } from './load.js';
 
 const PORTAL = 'https://cloud.example.com';
 
-let commands, requests, controller;
+let commands, requests, controller, cloudUpdates;
 
 function fakeDesktopEditor() {
     return {
@@ -23,6 +25,8 @@ function fakeDesktopEditor() {
         GetSupportCryptoModes: () => [],
         setCookie: () => setTimeout(() => window.on_set_cookie && window.on_set_cookie()),
         checkAuth: () => {},
+        // what the SDK would read back with getClouds when it is told
+        updateClouds: () => cloudUpdates.push(PortalsStore.portals().map(p => p.portal)),
     };
 }
 
@@ -51,6 +55,7 @@ beforeAll(() => {
                 'src/sdk.js', 'src/model.js', 'src/menu.js', 'src/base.js', 'src/dialogbase.js',
                 'src/panelconnect.js', 'src/dialogconnect.js');
     window.sdk = window.AscDesktopEditor;
+    PortalsStore.keep({portal: 'https://kept.example.com', provider: 'nextcloud', user: 'dave', email: ''});
     HTMLDialogElement.prototype.showModal ||= function() { this.setAttribute('open', ''); };
 
     $('body').append('<div class="action-panel"></div><div id="sidebar"></div><div id="placeholder"></div>');
@@ -61,6 +66,7 @@ beforeEach(() => {
     localStorage.clear();
     commands = [];
     requests = [];
+    cloudUpdates = [];
 });
 
 describe('connecting a cloud with the system browser', () => {
@@ -107,6 +113,59 @@ describe('the connect dialog', () => {
             expect($combo.val()).toBe('nextcloud');
             expect($combo.data('selectpicker').options.noneSelectedText).toBe(utils.Lang.txtSelectCloud);
             expect($('dialog').text()).not.toContain('Nothing selected');
+
+            $('dialog .tool.close').trigger('click');
+            await vi.advanceTimersByTimeAsync(0);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+});
+
+describe('the cloud list in the SDK', () => {
+    const NEW = 'https://new.example.com';
+    const login = () => window.on_native_message('portal:login',
+        JSON.stringify({displayName: 'carol', email: '', domain: NEW, provider: 'nextcloud'}));
+
+    it('starts with the kept portals', () => {
+        expect(window.AscDesktopEditor.clouds).toEqual([
+            {portal: 'https://kept.example.com', provider: 'nextcloud', user: 'dave', email: ''}]);
+    });
+
+    it('tracks clouds added, forgotten and logged in again', async () => {
+        vi.useFakeTimers();
+        try {
+            login();
+            await vi.advanceTimersByTimeAsync(0);
+            expect(cloudUpdates).toEqual([[NEW]]);
+            const model = controller.collection().find('name', 'new.example.com');
+            expect(model).toBeTruthy();
+
+            // "Forget" in the context menu: logged out and dropped from the store
+            model.removed = true;
+            window.on_native_message('portal:logout', NEW);
+            expect(PortalsStore.get({portal: NEW})).toBeUndefined();
+            expect(model.get('removed')).toBe(true);
+            expect(cloudUpdates).toEqual([[NEW], []]);
+
+            login();
+            await vi.advanceTimersByTimeAsync(0);
+            expect(PortalsStore.get({portal: NEW})).toEqual(
+                {portal: NEW, provider: 'nextcloud', user: 'carol', email: ''});
+            expect(model.get('removed')).toBe(false);
+            expect(cloudUpdates).toEqual([[NEW], [], [NEW]]);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('opens the connect dialog when the SDK adds a cloud', async () => {
+        vi.useFakeTimers();
+        try {
+            PortalsStore.keep({portal: 'https://other.example.com', provider: 'nextcloud', user: 'bob', email: ''});
+            window.AscDesktopEditor.onclickaddportal();
+            await vi.advanceTimersByTimeAsync(0);
+            expect($('dialog').length).toBe(1);
 
             $('dialog .tool.close').trigger('click');
             await vi.advanceTimersByTimeAsync(0);
