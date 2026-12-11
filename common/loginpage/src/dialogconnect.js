@@ -167,8 +167,109 @@ window.BrowserAuth = (function() {
         },
     };
 
+    function _origin(url) {
+        const m = /^(https?:\/\/[^\/?#]+)/i.exec(url || '');
+        return m ? m[1].toLowerCase() : undefined;
+    };
+
+    // Kibi Connect: the same browser flow as Login Flow v2, with a revocable
+    // Bearer token instead of an app password. The person approves on the
+    // tenant's own page; the token belongs to this desktop and is revoked on
+    // logout. Server side: docs/eurooffice-desktop.md in kibi-connect-platform.
+    const kibi = {
+        login: function(portal) {
+            const POLL_INTERVAL = 2000,
+                  FLOW_LIFETIME = 20 * 60 * 1000;     // the server ends a flow after 20 minutes
+            let canceled = false, timer;
+
+            const promise = new Promise((resolve, reject) => {
+                _request({
+                    url: portal + '/api/v2/auth/eurooffice-desktop/flow',
+                    method: 'POST',
+                    headers: {'Accept': 'application/json'},
+                }).then(e => {
+                    if ( canceled ) return;
+
+                    const obj = _json(e.responseText);
+                    if ( e.responseStatus != 200 || !obj || !obj.poll || !obj.poll.token ||
+                            !_is_http_url(obj.poll.endpoint) || !_is_http_url(obj.login) )
+                    {
+                        reject({status: e.responseStatus == 403 ? 'error' : 'unsupported'});
+                        return;
+                    }
+
+                    obj.login = _with_portal_scheme(obj.login, portal);
+                    obj.poll.endpoint = _with_portal_scheme(obj.poll.endpoint, portal);
+
+                    // the token is picked up from the portal itself, never from
+                    // another host a response might name
+                    if ( _origin(obj.login) != _origin(portal) || _origin(obj.poll.endpoint) != _origin(portal) ) {
+                        reject({status: 'error', error: 'foreign host'});
+                        return;
+                    }
+
+                    window.sdk.execCommand('auth:browser:open', JSON.stringify({url: obj.login}));
+
+                    const started = Date.now();
+                    const poll = () => {
+                        if ( canceled ) return;
+                        if ( Date.now() - started > FLOW_LIFETIME ) {
+                            reject({status: 'error', error: 'timeout'});
+                            return;
+                        }
+
+                        _request({
+                            url: obj.poll.endpoint,
+                            method: 'POST',
+                            body: 'token=' + encodeURIComponent(obj.poll.token),
+                            headers: {'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json'},
+                        }).then(e => {
+                            if ( canceled ) return;
+
+                            // 404 until approved, 410 once declined or expired
+                            if ( e.responseStatus == 410 ) {
+                                reject({status: 'error', error: 'declined'});
+                                return;
+                            }
+
+                            const res = e.responseStatus == 200 && _json(e.responseText);
+                            if ( !res ) {
+                                timer = setTimeout(poll, POLL_INTERVAL);
+                            } else
+                            if ( !res.login || typeof res.token != 'string' || !res.token ) {
+                                reject({status: 'error', error: 'invalid response'});
+                            } else {
+                                resolve({login: res.login, authorization: 'Bearer ' + res.token});
+                            }
+                        }, () => {
+                            // network hiccup: keep polling until the flow expires
+                            timer = setTimeout(poll, POLL_INTERVAL);
+                        });
+                    };
+                    timer = setTimeout(poll, POLL_INTERVAL);
+                }, err => {
+                    if ( !canceled ) reject(err);
+                });
+            });
+
+            return {
+                promise: promise,
+                cancel: () => { canceled = true; clearTimeout(timer); },
+            };
+        },
+
+        revoke: function(portal, authorization) {
+            _request({
+                url: portal + '/api/v2/auth/eurooffice-desktop/token',
+                method: 'DELETE',
+                headers: {'Accept': 'application/json', 'Authorization': authorization},
+            }).catch(() => {});
+        },
+    };
+
     const methods = {
         loginflow2: loginflow2,
+        kibi: kibi,
     };
 
     // the native side asks to invalidate the credentials on logout
