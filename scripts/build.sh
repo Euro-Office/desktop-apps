@@ -97,16 +97,12 @@ else
     source_dir="$apps/win-linux"
 fi
 
-features="desktop-editors"
-[ "$tests" = ON ] && features="desktop-editors;tests"
-
 args=(
     -G Ninja -S "$source_dir" -B "$build_dir/desktop"
     -DCMAKE_BUILD_TYPE=Release
     -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
     -DVCPKG_MANIFEST_MODE=ON
     -DVCPKG_MANIFEST_DIR="$core"
-    -DVCPKG_MANIFEST_FEATURES="$features"
     -DEO_BUILD_TESTS="$tests"
     -DEO_CORE_PREBUILT_DIR="$package"
     -DEO_CORE_3RD_PARTY_DIR="$third_party"
