@@ -6,6 +6,7 @@
 // them unchanged in the test's jsdom window, in the order given.
 
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runInThisContext } from 'node:vm';
@@ -26,4 +27,11 @@ export function loadScripts(...paths) {
 export function loadUtils() {
     loadScripts('vendor/jquery/jquery.min.js', 'src/utils.js');
     return window.utils;
+}
+
+// The translations (l10n.en, l10n.de, ...), wrapped like the build does for
+// the page, which loads them before src/locale.js
+export function loadLocales() {
+    const { localeScript } = createRequire(import.meta.url)('../build/locales.js');
+    runInThisContext('var l10n = l10n || {};\n' + localeScript(join(loginpage, 'locale'), 'l10n'));
 }
