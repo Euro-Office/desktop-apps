@@ -53,6 +53,12 @@ desktop_test(
 )
 
 desktop_test(
+    NAME    desktopeditors_brandname_test
+    SOURCES ${CMAKE_CURRENT_LIST_DIR}/brandname_test.cpp ${DESKTOP_TEST_MAIN}
+    LIBS    desktopeditors_core
+)
+
+desktop_test(
     NAME    desktopeditors_utils_test
     SOURCES ${CMAKE_CURRENT_LIST_DIR}/utils_test.cpp ${DESKTOP_TEST_MAIN}
     LIBS    desktopeditors_core
@@ -73,6 +79,34 @@ desktop_test(
 desktop_test(
     NAME    desktopeditors_tabpanel_test
     SOURCES ${CMAKE_CURRENT_LIST_DIR}/tabpanel_test.cpp ${DESKTOP_TEST_MAIN}
+    LIBS    desktopeditors_core
+    SCOPE   unit
+)
+
+desktop_test(
+    NAME    desktopeditors_editortools_test
+    SOURCES ${CMAKE_CURRENT_LIST_DIR}/editortools_test.cpp ${DESKTOP_TEST_MAIN}
+    LIBS    desktopeditors_core
+    SCOPE   unit
+)
+
+desktop_test(
+    NAME    desktopeditors_appmanager_test
+    SOURCES ${CMAKE_CURRENT_LIST_DIR}/appmanager_test.cpp ${DESKTOP_TEST_MAIN}
+    LIBS    desktopeditors_core
+    SCOPE   unit
+)
+
+desktop_test(
+    NAME    desktopeditors_startapp_test
+    SOURCES ${CMAKE_CURRENT_LIST_DIR}/startapp_test.cpp ${DESKTOP_TEST_MAIN}
+    LIBS    desktopeditors_core
+    SCOPE   unit
+)
+
+desktop_test(
+    NAME    desktopeditors_startapp_file_test
+    SOURCES ${CMAKE_CURRENT_LIST_DIR}/startapp_file_test.cpp ${DESKTOP_TEST_MAIN}
     LIBS    desktopeditors_core
     SCOPE   unit
 )

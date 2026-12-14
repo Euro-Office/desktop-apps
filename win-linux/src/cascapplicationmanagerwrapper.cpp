@@ -135,6 +135,14 @@ CAscApplicationManagerWrapper::CAscApplicationManagerWrapper(CAscApplicationMana
     QObject::connect(this, &CAscApplicationManagerWrapper::coreEvent, this, &CAscApplicationManagerWrapper::onCoreEvent);
     QObject::connect(CExistanceController::getInstance(), &CExistanceController::checked, this, &CAscApplicationManagerWrapper::onFileChecked);
     QObject::connect(&commonEvents(), &CEventDriver::onEditorClosed, this, &CAscApplicationManagerWrapper::onEditorWidgetClosed);
+#ifndef _CAN_SCALE_IMMEDIATELY
+    QObject::connect(this, &CAscApplicationManagerWrapper::aboutToQuit, this, [=]() {
+        if (!m_private->uiscaling.empty()) {
+            setUserSettings(L"system-scale", m_private->uiscaling != L"0" ? L"0" : L"1");
+            setUserSettings(L"force-scale", m_private->uiscaling == L"0" ? L"default" : m_private->uiscaling);
+        }
+    });
+#endif
 
     std::function<void(sWinTag)> callback_ = [&](sWinTag t){
         QMetaObject::invokeMethod(this, "onQueueCloseWindow", Qt::QueuedConnection, Q_ARG(sWinTag, t));
@@ -146,12 +154,6 @@ CAscApplicationManagerWrapper::CAscApplicationManagerWrapper(CAscApplicationMana
 
 CAscApplicationManagerWrapper::~CAscApplicationManagerWrapper()
 {
-#ifndef _CAN_SCALE_IMMEDIATELY
-    if (!m_private->uiscaling.empty()) {
-        setUserSettings(L"system-scale", m_private->uiscaling != L"0" ? L"0" : L"1");
-        setUserSettings(L"force-scale", m_private->uiscaling == L"0" ? L"default" : m_private->uiscaling);
-    }
-#endif
     delete m_queueToClose, m_queueToClose = nullptr;
 
     if ( m_pMainWindow ) {
@@ -1330,7 +1332,7 @@ void CAscApplicationManagerWrapper::startApp()
     bool files_in_args = std::find_if(in_args.begin(), in_args.end(),
                                      [](const std::wstring& arg){
                                             return (arg.rfind(L"--review", 0) != std::string::npos) || (arg.rfind(L"--view", 0) != std::string::npos) ||
-                                                        (arg.rfind(L"--edit", 0) != std::string::npos) || arg.rfind(L"--", 0 == std::string::npos);
+                                                        (arg.rfind(L"--edit", 0) != std::string::npos) || (arg.rfind(L"--new", 0) != std::string::npos) || (arg.rfind(L"--", 0) != 0);
                                         }) != std::end(in_args);
     if ( !files_in_args && open_in_new_window ) {
         in_args.push_back(L"--new:word");
