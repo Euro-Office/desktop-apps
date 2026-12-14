@@ -3,8 +3,8 @@
 
 # The application's sources and the platform libraries they need, shared by
 # CMakeLists.txt and the unit test build in tests/fake-sdk, so both compile
-# the same files. Sets COMMON_HEADERS, COMMON_SOURCES (absolute paths) and
-# PLATFORM_LIBS.
+# the same files. Sets COMMON_HEADERS, COMMON_SOURCES (absolute paths, with
+# the .qm translations resources.qrc embeds) and PLATFORM_LIBS.
 
 # 4. Source and Header Lists
 set(COMMON_HEADERS
@@ -225,6 +225,15 @@ elseif(UNIX AND NOT APPLE)
         list(APPEND PLATFORM_LIBS ${X11_LIBS_LIBRARIES} ${XCB_LIBS_LIBRARIES})
     endif()
 endif()
+
+# Translations: lrelease builds langs/*.qm from the .ts files (translated on
+# Weblate) next to them, where resources.qrc embeds them. Strings Weblate marks
+# as needing editing are unfinished and left out.
+find_package(Qt6 REQUIRED COMPONENTS LinguistTools)
+file(GLOB TS_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/langs/*.ts)
+set_source_files_properties(${TS_FILES} PROPERTIES OUTPUT_LOCATION ${CMAKE_CURRENT_LIST_DIR}/langs)
+qt6_add_translation(QM_FILES ${TS_FILES} OPTIONS -nounfinished)
+list(APPEND COMMON_SOURCES ${QM_FILES})
 
 # Absolute, so the lists also work from tests/fake-sdk
 list(TRANSFORM COMMON_HEADERS PREPEND "${CMAKE_CURRENT_LIST_DIR}/" REGEX "^(src|extras)/")
