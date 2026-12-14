@@ -127,7 +127,7 @@ describe('BrowserAuth "bearerflow"', () => {
         BrowserAuth.method('bearerflow').login(PORTAL, AUTH).promise.catch(rejected);
         await vi.advanceTimersByTimeAsync(0);
 
-        expect(rejected).toHaveBeenCalledWith({status: 'error'});
+        expect(rejected).toHaveBeenCalledWith({status: 'error', error: 'refused'});
     });
 
     it('stops polling when canceled', async () => {

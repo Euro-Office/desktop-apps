@@ -92,7 +92,7 @@ window.BrowserAuth = (function() {
     //   start          {url, headers} of the POST that starts the flow;
     //                  it answers {login, poll: {token, endpoint}}
     //   pollHeaders    extra headers of the poll requests
-    //   startRejected  status -> 'unsupported'|'error', when the start fails
+    //   startRejected  status -> the rejection, when the start fails
     //   sameOrigin     login and poll URLs must have the portal's origin
     //   declined       poll statuses that end the flow (person declined, flow gone)
     //   result         poll answer -> {login, authorization}, or undefined if invalid
@@ -113,7 +113,7 @@ window.BrowserAuth = (function() {
                 if ( e.responseStatus != 200 || !obj || !obj.poll || !obj.poll.token ||
                         !_is_http_url(obj.poll.endpoint) || !_is_http_url(obj.login) )
                 {
-                    reject({status: opts.startRejected(e.responseStatus)});
+                    reject(opts.startRejected(e.responseStatus));
                     return;
                 }
 
@@ -184,7 +184,7 @@ window.BrowserAuth = (function() {
             return _browserFlow(portal, {
                 start: {url: portal + '/index.php/login/v2', headers: {'OCS-APIRequest': 'true'}},
                 // server without Login Flow v2
-                startRejected: () => 'unsupported',
+                startRejected: () => ({status: 'unsupported'}),
                 result: res => res.loginName && res.appPassword ? {
                     login: res.loginName,
                     authorization: 'Basic ' + btoa(unescape(encodeURIComponent(res.loginName + ':' + res.appPassword))),
@@ -212,8 +212,9 @@ window.BrowserAuth = (function() {
     //   "auth": {"type": "bearerflow", "start": "/path/flow", "revoke": "/path/token"}
     //
     //   POST {portal}{start}       200 {login, poll: {token, endpoint}};
-    //                              403: the server refuses the flow (an error,
-    //                              no fallback to the in-app login)
+    //                              403: the server refuses the flow, e.g. the
+    //                              desktop login is switched off (an error, no
+    //                              fallback to the in-app login)
     //   POST {poll.endpoint}       token=…; 404 pending, 410 declined or expired,
     //                              200 {login, token} once
     //   DELETE {portal}{revoke}    with the Authorization header, on logout
@@ -229,7 +230,7 @@ window.BrowserAuth = (function() {
             return _browserFlow(portal, {
                 start: {url: portal + start, headers: {'Accept': 'application/json'}},
                 pollHeaders: {'Accept': 'application/json'},
-                startRejected: status => status == 403 ? 'error' : 'unsupported',
+                startRejected: status => status == 403 ? {status: 'error', error: 'refused'} : {status: 'unsupported'},
                 sameOrigin: true,
                 declined: [410],
                 result: res => res.login && typeof res.token == 'string' && res.token ?
@@ -485,7 +486,11 @@ window.DialogConnect = function(params) {
                 _close({portal: portal, provider: provider});
             } else
             if ( err.status == 'error' ) {
-                _set_error(err.error == 'timeout' ? utils.Lang.errBrowserLoginTimeout : utils.Lang.errBrowserLogin);
+                const messages = {
+                    timeout: utils.Lang.errBrowserLoginTimeout,
+                    refused: utils.Lang.errBrowserLoginRefused,
+                };
+                _set_error(messages[err.error] || utils.Lang.errBrowserLogin);
             }
         });
     };
