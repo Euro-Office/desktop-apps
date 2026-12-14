@@ -8,7 +8,9 @@
     "editorFrameSize": "finite",
     "startPage": "/",
     "auth": {
-        "type": "kibi"
+        "type": "bearerflow",
+        "start": "/api/v2/auth/eurooffice-desktop/flow",
+        "revoke": "/api/v2/auth/eurooffice-desktop/token"
     },
     "order": 9,
     "icons": {

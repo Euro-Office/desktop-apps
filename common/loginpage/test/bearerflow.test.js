@@ -1,13 +1,20 @@
 // SPDX-FileCopyrightText: 2026 Euro-Office contributors
 // SPDX-License-Identifier: AGPL-3.0-only
 
-// src/dialogconnect.js, BrowserAuth method "kibi" (Kibi Connect): a browser
-// login like Login Flow v2 that hands the desktop a revocable Bearer token.
+// src/dialogconnect.js, BrowserAuth method "bearerflow": a browser login like
+// Login Flow v2 that hands the desktop a revocable Bearer token, with the
+// endpoints from the provider's config (here the one of Kibi Connect).
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadScripts } from './load.js';
 
 const PORTAL = 'https://acme.kibi.de';
+
+const AUTH = {
+    type: 'bearerflow',
+    start: '/api/v2/auth/eurooffice-desktop/flow',
+    revoke: '/api/v2/auth/eurooffice-desktop/token',
+};
 
 let commands, requests, answers, nativeHandler;
 
@@ -32,7 +39,7 @@ beforeAll(() => {
     answers = {};
     window.AscDesktopEditor = {
         execCommand: (cmd, param) => commands.push([cmd, param]),
-        GetExternalClouds: () => [],
+        GetExternalClouds: () => [{provider: 'kibi', name: 'Kibi Connect', auth: AUTH}],
         GetCryptoMode: () => 0,
         GetSupportCryptoModes: () => [],
     };
@@ -56,7 +63,7 @@ afterEach(() => {
     vi.useRealTimers();
 });
 
-describe('BrowserAuth "kibi"', () => {
+describe('BrowserAuth "bearerflow"', () => {
     it('opens the approval page, polls and resolves with a Bearer authorization', async () => {
         let polls = 0;
         answers['/api/v2/auth/eurooffice-desktop/flow'] = started();
@@ -64,7 +71,7 @@ describe('BrowserAuth "kibi"', () => {
             ? {status: 404, body: {status: 'pending'}}
             : {status: 200, body: {status: 'approved', token: 'kbc_secret', login: 'jana@acme.de'}};
 
-        const flow = BrowserAuth.method('kibi').login(PORTAL);
+        const flow = BrowserAuth.method('bearerflow').login(PORTAL, AUTH);
         const result = vi.fn();
         flow.promise.then(result);
         await vi.advanceTimersByTimeAsync(7000);
@@ -81,7 +88,7 @@ describe('BrowserAuth "kibi"', () => {
         answers['/api/v2/auth/eurooffice-desktop/poll'] = {status: 410, body: {status: 'gone'}};
 
         const rejected = vi.fn();
-        BrowserAuth.method('kibi').login(PORTAL).promise.catch(rejected);
+        BrowserAuth.method('bearerflow').login(PORTAL, AUTH).promise.catch(rejected);
         await vi.advanceTimersByTimeAsync(3000);
 
         expect(rejected).toHaveBeenCalledWith({status: 'error', error: 'declined'});
@@ -92,7 +99,7 @@ describe('BrowserAuth "kibi"', () => {
             poll: {token: 'p'.repeat(64), endpoint: 'https://evil.example/poll'}});
 
         const rejected = vi.fn();
-        BrowserAuth.method('kibi').login(PORTAL).promise.catch(rejected);
+        BrowserAuth.method('bearerflow').login(PORTAL, AUTH).promise.catch(rejected);
         await vi.advanceTimersByTimeAsync(3000);
 
         expect(rejected).toHaveBeenCalledWith({status: 'error', error: 'foreign host'});
@@ -106,7 +113,7 @@ describe('BrowserAuth "kibi"', () => {
             login: 'http://acme.kibi.de/eurooffice-desktop/connect/x'});
         answers['/api/v2/auth/eurooffice-desktop/poll'] = {status: 404};
 
-        BrowserAuth.method('kibi').login(PORTAL);
+        BrowserAuth.method('bearerflow').login(PORTAL, AUTH);
         await vi.advanceTimersByTimeAsync(2500);
 
         expect(JSON.parse(commands[0][1]).url).toMatch(/^https:/);
@@ -117,7 +124,7 @@ describe('BrowserAuth "kibi"', () => {
         answers['/api/v2/auth/eurooffice-desktop/flow'] = {status: 403, body: {reason: 'office_disabled'}};
 
         const rejected = vi.fn();
-        BrowserAuth.method('kibi').login(PORTAL).promise.catch(rejected);
+        BrowserAuth.method('bearerflow').login(PORTAL, AUTH).promise.catch(rejected);
         await vi.advanceTimersByTimeAsync(0);
 
         expect(rejected).toHaveBeenCalledWith({status: 'error'});
@@ -127,7 +134,7 @@ describe('BrowserAuth "kibi"', () => {
         answers['/api/v2/auth/eurooffice-desktop/flow'] = started();
         answers['/api/v2/auth/eurooffice-desktop/poll'] = {status: 404};
 
-        const flow = BrowserAuth.method('kibi').login(PORTAL);
+        const flow = BrowserAuth.method('bearerflow').login(PORTAL, AUTH);
         await vi.advanceTimersByTimeAsync(2500);
         const before = requests.length;
         flow.cancel();
@@ -139,12 +146,50 @@ describe('BrowserAuth "kibi"', () => {
     it('revokes the token with its own Authorization header', () => {
         answers['/api/v2/auth/eurooffice-desktop/token'] = {status: 204};
 
-        BrowserAuth.method('kibi').revoke(PORTAL, 'Bearer kbc_secret');
+        BrowserAuth.method('bearerflow').revoke(PORTAL, 'Bearer kbc_secret', AUTH);
 
         expect(requests[0]).toMatchObject({
             url: PORTAL + '/api/v2/auth/eurooffice-desktop/token',
             method: 'DELETE',
             headers: {'Accept': 'application/json', 'Authorization': 'Bearer kbc_secret'},
         });
+    });
+
+    it('falls back to the in-app login when the config names no portal path', async () => {
+        for (const start of [undefined, 'https://evil.example/flow', '//evil.example/flow', 'flow']) {
+            const rejected = vi.fn();
+            BrowserAuth.method('bearerflow').login(PORTAL, {type: 'bearerflow', start}).promise.catch(rejected);
+            await vi.advanceTimersByTimeAsync(0);
+
+            expect(rejected).toHaveBeenCalledWith({status: 'unsupported'});
+        }
+        expect(requests).toHaveLength(0);
+    });
+
+    it('revokes nothing without a revoke path in the config', () => {
+        BrowserAuth.method('bearerflow').revoke(PORTAL, 'Bearer kbc_secret', {type: 'bearerflow'});
+        BrowserAuth.method('bearerflow').revoke(PORTAL, 'Bearer kbc_secret', undefined);
+
+        expect(requests).toHaveLength(0);
+    });
+});
+
+describe('logout', () => {
+    beforeAll(() => {
+        window.config.portals.update();
+    });
+
+    const revoke = msg => window.on_native_message('auth:browser:revoke', JSON.stringify(msg));
+
+    it('revokes with the endpoint of the provider the native side names', () => {
+        revoke({portal: PORTAL, provider: 'kibi', type: 'bearerflow', authorization: 'Bearer kbc_secret'});
+
+        expect(requests[0]).toMatchObject({url: PORTAL + AUTH.revoke, method: 'DELETE'});
+    });
+
+    it('finds the provider by its auth type when an older build names none', () => {
+        revoke({portal: PORTAL, type: 'bearerflow', authorization: 'Bearer kbc_secret'});
+
+        expect(requests[0]).toMatchObject({url: PORTAL + AUTH.revoke, method: 'DELETE'});
     });
 });
