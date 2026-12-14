@@ -81,9 +81,15 @@ window.BrowserAuth = (function() {
         return /^https:/i.test(portal) ? url.replace(/^http:/i, 'https:') : url;
     };
 
-    function _origin(url) {
-        const m = /^(https?:\/\/[^\/?#]+)/i.exec(url || '');
-        return m ? m[1].toLowerCase() : undefined;
+    // a URL on the portal's host (and port): the same scheme, or https for an
+    // http portal
+    function _on_portal_host(url, portal) {
+        const parts = u => {
+            const m = /^(https?):\/\/([^\/?#]+)/i.exec(u || '');
+            return m ? {scheme: m[1].toLowerCase(), host: m[2].toLowerCase()} : undefined;
+        };
+        const u = parts(url), p = parts(portal);
+        return !!u && !!p && u.host == p.host && (u.scheme == p.scheme || u.scheme == 'https');
     };
 
     // The browser login both methods share: start a flow on the portal, open
@@ -93,7 +99,8 @@ window.BrowserAuth = (function() {
     //                  it answers {login, poll: {token, endpoint}}
     //   pollHeaders    extra headers of the poll requests
     //   startRejected  status -> 'unsupported'|'error', when the start fails
-    //   sameOrigin     login and poll URLs must have the portal's origin
+    //   foreignHost    the rejection when the login or poll URL is not on the
+    //                  portal's host
     //   declined       poll statuses that end the flow (person declined, flow gone)
     //   result         poll answer -> {login, authorization}, or undefined if invalid
     function _browserFlow(portal, opts) {
@@ -122,8 +129,8 @@ window.BrowserAuth = (function() {
 
                 // the credentials are picked up from the portal itself, never
                 // from another host a response might name
-                if ( opts.sameOrigin && (_origin(obj.login) != _origin(portal) || _origin(obj.poll.endpoint) != _origin(portal)) ) {
-                    reject({status: 'error', error: 'foreign host'});
+                if ( !_on_portal_host(obj.login, portal) || !_on_portal_host(obj.poll.endpoint, portal) ) {
+                    reject(opts.foreignHost);
                     return;
                 }
 
@@ -185,6 +192,10 @@ window.BrowserAuth = (function() {
                 start: {url: portal + '/index.php/login/v2', headers: {'OCS-APIRequest': 'true'}},
                 // server without Login Flow v2
                 startRejected: () => 'unsupported',
+                // Nextcloud names its own host, but "overwritehost" or a proxy's
+                // X-Forwarded-Host can name another one than the user typed: log
+                // in inside the app then, as before Login Flow v2
+                foreignHost: {status: 'unsupported'},
                 result: res => res.loginName && res.appPassword ? {
                     login: res.loginName,
                     authorization: 'Basic ' + btoa(unescape(encodeURIComponent(res.loginName + ':' + res.appPassword))),
@@ -218,7 +229,7 @@ window.BrowserAuth = (function() {
     //                              200 {login, token} once
     //   DELETE {portal}{revoke}    with the Authorization header, on logout
     //
-    // Login and poll URLs must have the portal's origin.
+    // Login and poll URLs must be on the portal's host.
     const bearerflow = {
         login: function(portal, auth) {
             const start = _portal_path(auth && auth.start);
@@ -230,7 +241,7 @@ window.BrowserAuth = (function() {
                 start: {url: portal + start, headers: {'Accept': 'application/json'}},
                 pollHeaders: {'Accept': 'application/json'},
                 startRejected: status => status == 403 ? 'error' : 'unsupported',
-                sameOrigin: true,
+                foreignHost: {status: 'error', error: 'foreign host'},
                 declined: [410],
                 result: res => res.login && typeof res.token == 'string' && res.token ?
                     {login: res.login, authorization: 'Bearer ' + res.token} : undefined,
