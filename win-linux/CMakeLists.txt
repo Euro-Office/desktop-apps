@@ -381,10 +381,6 @@ if(WIN32)
     target_link_options(projicons PRIVATE /MANIFEST:NO)
 endif()
 
-# 10. Translations
-file(GLOB TS_FILES "langs/*.ts")
-qt6_add_translation(DesktopEditors TS_FILES ${TS_FILES})
-
 # 1. Explicitly set CEF Path
 set(CEF_LIB_PATH "${CEF_ROOT}/Release")
 set(CEF_RESOURCES_PATH "${CEF_ROOT}/Resources")
