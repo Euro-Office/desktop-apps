@@ -7,7 +7,7 @@
 // "+" next to Clouds is blank.
 
 import { beforeAll, describe, expect, it } from 'vitest';
-import { loadScripts } from './load.js';
+import { loadScripts, loadLocales } from './load.js';
 
 let view;
 
@@ -19,6 +19,7 @@ beforeAll(() => {
         GetCryptoMode: () => 0,
         GetSupportCryptoModes: () => [],
     };
+    loadLocales();
     loadScripts('vendor/jquery/jquery.min.js', 'vendor/bootstrap/dropdown.js',
                 'vendor/bootstrap-select/js/bootstrap-select.js', 'src/utils.js', 'src/locale.js', 'src/events.js',
                 'src/sdk.js', 'src/model.js', 'src/menu.js', 'src/base.js', 'src/dialogbase.js',

@@ -14,7 +14,7 @@ export default defineConfig({
         // the repository root, as the CI coverage check expects.
         coverage: {
             provider: 'v8',
-            include: ['**/loginpage/src/**'],
+            include: ['**/loginpage/src/**', '**/loginpage/build/locales.js'],
             allowExternal: true,
             reporter: ['text-summary', ['lcov', { projectRoot: fileURLToPath(new URL('../../..', import.meta.url)) }]],
         },

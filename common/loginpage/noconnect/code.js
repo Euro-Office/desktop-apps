@@ -33,28 +33,21 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 {
 
 !window.l10n && (window.l10n = {boxNoConnect:{}});
 !window.l10n.boxNoConnect && (window.l10n.boxNoConnect = {});
 
-const langs = {
-    en: {
-        msgNoConn: 'Internet connection failed...',
-        msgNoConnDesc: 'Check connection',
-        msgFileNoConn: 'Check your Internet connection',
-        msgFileNoConnDesc: "You are unable to edit the document because the Internet connection is lost or restricted. Please check your connection and reopen the document to continue.",
-        msgTemplatesNoConn: 'Check your Internet connection',
-        msgTemplatesNoConnDesc: "Couldn't load this section because you are experiencing possible network issues. Please check your Internet connection and try again.",
-        msgFileError: 'Oops! Something went wrong',
-        msgFileErrorDesc: "We lost access to your file due to a lack of memory or some other reason. Please don't worry and try reopening the file. Close this tab to continue.",
-    }
-}
 
 const error_box = function() {
     let _page;
     const _tr = (n, l) => {
-        return (l10n.boxNoConnect[l] && l10n.boxNoConnect[l][n]) || langs.en[n];
+        return (l10n.boxNoConnect[l] && l10n.boxNoConnect[l][n]) || l10n.boxNoConnect.en[n];
     }
 
     const page_config = {
