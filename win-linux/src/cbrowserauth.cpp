@@ -139,7 +139,7 @@ void CBrowserAuth::logout(const QString& _portal)
     const CAccount account = m_session.value(portal);
     if ( !account.authorization.isEmpty() ) {
         AscAppManager::sendCommandTo(SEND_TO_ALL_START_PAGE, L"auth:browser:revoke",
-                Utils::stringifyJson(QJsonObject{{"portal", portal}, {"type", account.type}, {"authorization", account.authorization}}).toStdWString());
+                Utils::stringifyJson(QJsonObject{{"portal", portal}, {"provider", account.provider}, {"type", account.type}, {"authorization", account.authorization}}).toStdWString());
     }
 
     m_session.remove(portal);

@@ -1,0 +1,19 @@
+Kibi Connect logo
+
+Copyright (c) 2026 Weslink GmbH. All rights reserved.
+
+"Kibi Connect" and the Kibi Connect logo are trademarks of Weslink GmbH.
+They are not covered by the licences of the rest of this repository.
+
+Weslink GmbH permits the Euro-Office project, its contributors and everyone
+who builds, distributes or modifies Euro-Office to use, reproduce and
+distribute these files unchanged, in source and in builds, for the purpose of
+naming Kibi Connect and showing that Kibi Connect can be connected to
+Euro-Office, for example on the start page, in the list of connected clouds
+and in documentation of that integration.
+
+The permission does not extend to any other use, in particular not to
+modifying the logo, using it for another product or service, or suggesting
+an endorsement by Weslink GmbH beyond the integration itself.
+
+Contact: Weslink GmbH, https://kibi-connect.eu
