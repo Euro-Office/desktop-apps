@@ -57,3 +57,6 @@ macos/fastlane/README.md
 macos/fastlane/report.xml
 macos/Vendor/Euro-Office
 macos/Vendor/Sparkle/
+common/loginpage/build/l10n/
+win-linux/langs/*.qm
+!win-linux/langs/qtbase_ru.qm

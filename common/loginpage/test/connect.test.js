@@ -6,7 +6,7 @@
 // "portal:login" (Nextcloud without the eurooffice app).
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { loadScripts } from './load.js';
+import { loadScripts, loadLocales } from './load.js';
 
 const PORTAL = 'https://cloud.example.com';
 
@@ -46,6 +46,7 @@ beforeAll(() => {
     window.AscDesktopEditor = fakeDesktopEditor();
     window.AscSimpleRequest = {createRequest: opts => fakeRequest(opts)};
     window.isSvgIcons = false;
+    loadLocales();
     loadScripts('vendor/jquery/jquery.min.js', 'vendor/bootstrap/dropdown.js',
                 'vendor/bootstrap-select/js/bootstrap-select.js', 'src/utils.js', 'src/locale.js', 'src/events.js',
                 'src/sdk.js', 'src/model.js', 'src/menu.js', 'src/base.js', 'src/dialogbase.js',
