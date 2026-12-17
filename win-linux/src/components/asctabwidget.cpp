@@ -273,7 +273,7 @@ int CAscTabWidget::addEditor(const COpenOptions& opts)
         res_open = pView->openRecentFile(opts.id);
     } else
     if (opts.srctype == etNewFile) {
-        pView->createLocalFile(CEditorTools::editorTypeFromFormat(opts.format), opts.name.toStdWString());
+        pView->createNewFile(opts.format, opts.name.toStdWString());
     } else {
         pView->cef()->load(opts.wurl);
     }

@@ -2491,6 +2491,21 @@ int CAscApplicationManagerWrapper::newFileFormat(const std::wstring& type)
     return AVS_OFFICESTUDIO_FILE_UNKNOWN;
 }
 
+std::wstring CAscApplicationManagerWrapper::newFileBlank(int format)
+{
+    /* the sdk creates new files from the ooxml blanks in converter/empty/<lang>.
+     * the odf blanks are locale neutral and ship in converter/empty/default
+     * (document-templates/new/default) */
+    const wchar_t * ext = format == AVS_OFFICESTUDIO_FILE_DOCUMENT_ODT ? L"odt" :
+                          format == AVS_OFFICESTUDIO_FILE_SPREADSHEET_ODS ? L"ods" :
+                          format == AVS_OFFICESTUDIO_FILE_PRESENTATION_ODP ? L"odp" : nullptr;
+    if ( !ext )
+        return {};
+
+    const std::wstring path = getInstance().m_oSettings.file_converter_path + L"/empty/default/new." + ext;
+    return QFileInfo::exists(QString::fromStdWString(path)) ? path : std::wstring();
+}
+
 QString CAscApplicationManagerWrapper::newFileName(const std::wstring& format)
 {
     return newFileName(newFileFormat(format));
