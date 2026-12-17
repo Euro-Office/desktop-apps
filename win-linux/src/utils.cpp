@@ -903,25 +903,28 @@ bool Utils::defaultSaveFormatEnforced()
 
 QString Utils::defaultSaveFormat()
 {
-    GET_REGISTRY_SYSTEM(reg_system)
-    QString _format;
+    /* "ODF" or "OOXML" in any case; anything else counts as not set */
+    auto _format = [](const QSettings& reg) -> QString {
+        const QString _value = reg.value("DefaultSaveFormat").toString();
+        return _value.compare(SAVE_FORMAT_ODF, Qt::CaseInsensitive) == 0 ? SAVE_FORMAT_ODF :
+               _value.compare(SAVE_FORMAT_OOXML, Qt::CaseInsensitive) == 0 ? SAVE_FORMAT_OOXML : QString();
+    };
 
-    if ( reg_system.value("EnforceDefaultFormat", false).toBool() ) {
-        _format = reg_system.value("DefaultSaveFormat").toString();
-    } else {
+    GET_REGISTRY_SYSTEM(reg_system)
+    if ( !reg_system.value("EnforceDefaultFormat", false).toBool() ) {
         /* the user scope falls back to the system scope by default, which would
          * make an administrator's value indistinguishable from one the user has
-         * picked for themselves. the cascade must tell those two apart. */
+         * picked for themselves */
         GET_REGISTRY_USER(reg_user)
         reg_user.setFallbacksEnabled(false);
 
-        _format = reg_user.value("DefaultSaveFormat").toString();
-        if ( _format.isEmpty() )
-            _format = reg_system.value("DefaultSaveFormat").toString();
+        const QString _user = _format(reg_user);
+        if ( !_user.isEmpty() )
+            return _user;
     }
 
-    return _format.compare(SAVE_FORMAT_ODF, Qt::CaseInsensitive) == 0 ?
-                SAVE_FORMAT_ODF : APP_DEFAULT_SAVE_FORMAT;
+    const QString _system = _format(reg_system);
+    return _system.isEmpty() ? APP_DEFAULT_SAVE_FORMAT : _system;
 }
 
 void Utils::addToRecent(const std::wstring &path)
