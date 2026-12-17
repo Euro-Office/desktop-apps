@@ -24,17 +24,17 @@
     <message>
         <location filename="../src/cascapplicationmanagerwrapper.cpp" line="2322"/>
         <location filename="../src/cascapplicationmanagerwrapper.cpp" line="2324"/>
-        <source>Document%1.docx</source>
+        <source>Document%1</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/cascapplicationmanagerwrapper.cpp" line="2328"/>
-        <source>Book%1.xlsx</source>
+        <source>Book%1</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../src/cascapplicationmanagerwrapper.cpp" line="2330"/>
-        <source>Presentation%1.pptx</source>
+        <source>Presentation%1</source>
         <translation></translation>
     </message>
 </context>

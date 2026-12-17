@@ -32,18 +32,18 @@
     <message>
         <location filename="../src/cascapplicationmanagerwrapper.cpp" line="2322"/>
         <location filename="../src/cascapplicationmanagerwrapper.cpp" line="2324"/>
-        <source>Document%1.docx</source>
-        <translation>दस्तावेज़%1.डॉक्स</translation>
+        <source>Document%1</source>
+        <translation>दस्तावेज़%1</translation>
     </message>
     <message>
         <location filename="../src/cascapplicationmanagerwrapper.cpp" line="2328"/>
-        <source>Book%1.xlsx</source>
-        <translation>बुक%1.एक्सएलएसएक्स</translation>
+        <source>Book%1</source>
+        <translation>बुक%1</translation>
     </message>
     <message>
         <location filename="../src/cascapplicationmanagerwrapper.cpp" line="2330"/>
-        <source>Presentation%1.pptx</source>
-        <translation>प्रस्तुति%1.पीपीटीएक्स</translation>
+        <source>Presentation%1</source>
+        <translation>प्रस्तुति%1</translation>
     </message>
 </context>
 <context>

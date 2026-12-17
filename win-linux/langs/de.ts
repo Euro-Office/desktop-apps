@@ -32,18 +32,18 @@
     <message>
         <location filename="../src/cascapplicationmanagerwrapper.cpp" line="2322"/>
         <location filename="../src/cascapplicationmanagerwrapper.cpp" line="2324"/>
-        <source>Document%1.docx</source>
-        <translation>Dokument%1.docx</translation>
+        <source>Document%1</source>
+        <translation>Dokument%1</translation>
     </message>
     <message>
         <location filename="../src/cascapplicationmanagerwrapper.cpp" line="2328"/>
-        <source>Book%1.xlsx</source>
-        <translation>Buch%1.xlsx</translation>
+        <source>Book%1</source>
+        <translation>Buch%1</translation>
     </message>
     <message>
         <location filename="../src/cascapplicationmanagerwrapper.cpp" line="2330"/>
-        <source>Presentation%1.pptx</source>
-        <translation>Präsentation%1.pptx</translation>
+        <source>Presentation%1</source>
+        <translation>Präsentation%1</translation>
     </message>
     <message>
         <source>A new version of %1 is available!</source>
