@@ -2459,19 +2459,16 @@ QString CAscApplicationManagerWrapper::newFileName(int format)
 
     switch ( format ) {
     case AVS_OFFICESTUDIO_FILE_DOCUMENT_DOTX:
-    case AVS_OFFICESTUDIO_FILE_DOCUMENT_DOCX:        return tr("Document%1.docx").arg(++docx_count);
-    case AVS_OFFICESTUDIO_FILE_DOCUMENT_ODT:         return tr("Document%1.docx").arg(++docx_count).replace("docx", "odt");
+    case AVS_OFFICESTUDIO_FILE_DOCUMENT_DOCX:        return tr("Document%1").arg(++docx_count) + ".docx";
+    case AVS_OFFICESTUDIO_FILE_DOCUMENT_ODT:         return tr("Document%1").arg(++docx_count) + ".odt";
     case AVS_OFFICESTUDIO_FILE_DOCUMENT_OFORM_PDF:
-    case AVS_OFFICESTUDIO_FILE_DOCUMENT_DOCXF: {
-        QString docname = tr("Document%1.docx").arg(++pdf_count);
-        return docname.replace("docx", "pdf");
-    }
+    case AVS_OFFICESTUDIO_FILE_DOCUMENT_DOCXF:       return tr("Document%1").arg(++pdf_count) + ".pdf";
     case AVS_OFFICESTUDIO_FILE_SPREADSHEET_XLTX:
-    case AVS_OFFICESTUDIO_FILE_SPREADSHEET_XLSX:     return tr("Book%1.xlsx").arg(++xlsx_count);
-    case AVS_OFFICESTUDIO_FILE_SPREADSHEET_ODS:      return tr("Book%1.xlsx").arg(++xlsx_count).replace("xlsx", "ods");
+    case AVS_OFFICESTUDIO_FILE_SPREADSHEET_XLSX:     return tr("Book%1").arg(++xlsx_count) + ".xlsx";
+    case AVS_OFFICESTUDIO_FILE_SPREADSHEET_ODS:      return tr("Book%1").arg(++xlsx_count) + ".ods";
     case AVS_OFFICESTUDIO_FILE_PRESENTATION_POTX:
-    case AVS_OFFICESTUDIO_FILE_PRESENTATION_PPTX:    return tr("Presentation%1.pptx").arg(++pptx_count);
-    case AVS_OFFICESTUDIO_FILE_PRESENTATION_ODP:     return tr("Presentation%1.pptx").arg(++pptx_count).replace("pptx", "odp");
+    case AVS_OFFICESTUDIO_FILE_PRESENTATION_PPTX:    return tr("Presentation%1").arg(++pptx_count) + ".pptx";
+    case AVS_OFFICESTUDIO_FILE_PRESENTATION_ODP:     return tr("Presentation%1").arg(++pptx_count) + ".odp";
     default:                                         return "Document.asc";
     }
 }
