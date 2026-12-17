@@ -741,17 +741,6 @@
                         }
 
                         this.appready = true;
-                    } else if (/settings:init/.test(cmd)) {
-                        // read directly rather than relying solely on the
-                        // Settings panel's own defaultformat:changed relay,
-                        // since that panel (and its settings:init parsing)
-                        // isn't constructed until the user opens Settings --
-                        // this fires at genuine startup regardless
-                        try {
-                            const settings = JSON.parse($('<div>').html(param).text());
-                            if (settings.defaultsaveformat)
-                                _render_document_grid.call(this, settings.defaultsaveformat.format);
-                        } catch (e) { /* ignore malformed settings:init */ }
                     }
                 });
 
@@ -769,10 +758,8 @@
                 this.dndZone = new DnDFileZone();
                 this.dndZone.render(this.view.$panel.find("#area-dnd-file"));
 
-                // renders with the OOXML labels first (matches the
-                // compiled-in Tier-1 default); corrected via settings:init
-                // above or defaultformat:changed below as soon as the
-                // actual resolved/chosen format is known
+                // OOXML until the settings panel reports the default format
+                // from settings:init, and again after each apply
                 _render_document_grid.call(this, 'OOXML');
                 CommonEvents.on('defaultformat:changed', _render_document_grid.bind(this));
 
