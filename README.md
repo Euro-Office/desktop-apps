@@ -19,6 +19,30 @@ This repository (`desktop-apps`) contains the frontend shell for the Desktop Edi
 
 In a DesktopEditors checkout, `scripts/build.sh` (Linux, macOS) and `scripts/build.ps1` (Windows) build this repository against core. They download the prebuilt core for the `core` checkout when the build cache has it, and build core first otherwise, or when `core` has local changes. Options: `scripts/build.sh --help`, `Get-Help scripts\build.ps1`.
 
+## Deployment settings
+
+Administrators can preset some settings for all users of a computer (Windows and Linux):
+
+| Key | Values | Effect |
+|---|---|---|
+| `DefaultSaveFormat` | `ODF` or `OOXML` | Format of new documents (`.odt`/`.ods`/`.odp` or `.docx`/`.xlsx`/`.pptx`) for users who have not picked one in Settings. Without it, new documents are OOXML. Forms are always PDF |
+| `EnforceDefaultFormat` | `true`/`1` or `false`/`0` | With `true`, every user gets the system `DefaultSaveFormat` and can't change it in Settings |
+
+Where to set them:
+
+- Windows: values in `HKEY_LOCAL_MACHINE\SOFTWARE\Euro-Office\DesktopEditors` (`DefaultSaveFormat` as a string, `EnforceDefaultFormat` as a DWORD). A user's own choice is stored in `HKEY_CURRENT_USER\SOFTWARE\Euro-Office\DesktopEditors`
+- Linux: in the `[General]` section of `/etc/xdg/euro-office/DesktopEditors.conf`, for example:
+
+  ```ini
+  [General]
+  DefaultSaveFormat=ODF
+  EnforceDefaultFormat=true
+  ```
+
+  A user's own choice is stored in `~/.config/euro-office/DesktopEditors.conf`
+
+The format is resolved in this order: an enforced system format, the user's choice, the system `DefaultSaveFormat`, OOXML. Unknown values count as not set. The macOS app does not read these keys yet.
+
 ## Origin and licence
 
 Desktop apps is based on the original ONLYOFFICE software developed by Ascensio System SIA ([ONLYOFFICE/desktop-apps](https://github.com/ONLYOFFICE/desktop-apps)). Euro-Office is not affiliated with, endorsed by, or sponsored by Ascensio System SIA. ONLYOFFICE is a trademark of Ascensio System SIA.
