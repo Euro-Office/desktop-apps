@@ -448,7 +448,7 @@ namespace CEditorTools
                 result = panel->openRecentFile(opts.id);
         } else
         if (opts.srctype == etNewFile) {
-            panel->createLocalFile(editorTypeFromFormat(opts.format), opts.name.toStdWString());
+            panel->createNewFile(opts.format, opts.name.toStdWString());
         } else
         if (opts.srctype == etTemplateFile) {
             panel->createLocalFile(opts.wurl, opts.name.toStdWString());

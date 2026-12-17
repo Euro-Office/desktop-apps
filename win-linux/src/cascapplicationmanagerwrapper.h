@@ -209,6 +209,7 @@ public:
     static QString          newFileName(int format);
     static QString          newFileName(const std::wstring& format);
     static int              newFileFormat(const std::wstring& type);
+    static std::wstring     newFileBlank(int format);
     static CThemes &        themes();
     static CPrintData&      printData();
 

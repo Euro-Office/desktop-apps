@@ -112,9 +112,10 @@ void CCefViewEditor::OpenLocalFile(const std::wstring& sFilePath, const int&, co
     record("CCefViewEditor::OpenLocalFile", sFilePath);
 }
 
-void CCefViewEditor::CreateLocalFile(const AscEditorType& type, const std::wstring& sName, const std::wstring&)
+void CCefViewEditor::CreateLocalFile(const AscEditorType& type, const std::wstring& sName, const std::wstring& sTemplatePath)
 {
-    record("CCefViewEditor::CreateLocalFile", std::to_wstring((int)type) + L" " + sName);
+    record("CCefViewEditor::CreateLocalFile", std::to_wstring((int)type) + L" " + sName +
+           (sTemplatePath.empty() ? L"" : L" " + sTemplatePath));
 }
 
 void CCefViewEditor::CreateLocalFile(const AscEditorType& type, const int&, const std::wstring& sName)

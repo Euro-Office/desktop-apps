@@ -41,6 +41,7 @@
 
 #include "ctabpanel.h"
 #include "cascapplicationmanagerwrapper.h"
+#include "ceditortools.h"
 #include "defines.h"
 #include "cefview.h"
 #include <QHBoxLayout>
@@ -187,6 +188,14 @@ void CTabPanel::createLocalFile(const std::wstring& templatepath, const std::wst
 void CTabPanel::createLocalFile(int templateid, const std::wstring& name)
 {
     static_cast<CCefViewEditor *>(m_pViewer->GetCefView())->CreateLocalFile(AscEditorType::etUndefined, templateid, name);
+}
+
+void CTabPanel::createNewFile(int format, const std::wstring& name)
+{
+    const std::wstring blank = AscAppManager::newFileBlank(format);
+    if ( blank.empty() )
+        createLocalFile(CEditorTools::editorTypeFromFormat(format), name);
+    else createLocalFile(blank, name);
 }
 
 bool CTabPanel::openRecoverFile(int id)
