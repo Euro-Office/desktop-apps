@@ -8,6 +8,7 @@
 #include <QFile>
 #include <QTemporaryDir>
 #include "utils.h"
+#include "settingssandbox.h"
 
 // Pure helpers from src/utils.cpp: URL handling, string helpers, scaling
 // conversion and command line arguments.
@@ -158,4 +159,77 @@ TEST_F(InputArgsTest, ArgumentValueIsTheTextAfterTheSeparator)
     EXPECT_EQ(InputArgs::argument_value(L"--lang"), L"de-DE");
     EXPECT_EQ(InputArgs::argument_value(L"--help-url"), L"https://example.com/help");
     EXPECT_EQ(InputArgs::argument_value(L"--missing"), L"");
+}
+
+// Utils::defaultSaveFormat(): an enforced system format, else the user's
+// choice, else the system default, else OOXML.
+class DefaultSaveFormatTest : public ::testing::Test
+{
+protected:
+    void SetUp() override
+    {
+#ifdef _WIN32
+        GTEST_SKIP() << "QSettings::setPath() does not redirect the registry";
+#endif
+        sandboxSettings();
+    }
+
+    static void setUser(const QVariant& format) { setSetting(QSettings::UserScope, "DefaultSaveFormat", format); }
+    static void setSystem(const QVariant& format) { setSetting(QSettings::SystemScope, "DefaultSaveFormat", format); }
+    static void enforce() { setSetting(QSettings::SystemScope, "EnforceDefaultFormat", true); }
+};
+
+TEST_F(DefaultSaveFormatTest, IsOoxmlWithoutSettings)
+{
+    EXPECT_EQ(Utils::defaultSaveFormat(), "OOXML");
+    EXPECT_FALSE(Utils::defaultSaveFormatEnforced());
+}
+
+TEST_F(DefaultSaveFormatTest, SystemDefaultAppliesWhenTheUserHasNoChoice)
+{
+    setSystem("ODF");
+    EXPECT_EQ(Utils::defaultSaveFormat(), "ODF");
+}
+
+TEST_F(DefaultSaveFormatTest, UserChoiceOverridesTheSystemDefault)
+{
+    setSystem("ODF");
+    setUser("OOXML");
+    EXPECT_EQ(Utils::defaultSaveFormat(), "OOXML");
+
+    setSystem("OOXML");
+    setUser("ODF");
+    EXPECT_EQ(Utils::defaultSaveFormat(), "ODF");
+}
+
+TEST_F(DefaultSaveFormatTest, EnforcedSystemFormatOverridesTheUserChoice)
+{
+    setSystem("ODF");
+    enforce();
+    setUser("OOXML");
+    EXPECT_TRUE(Utils::defaultSaveFormatEnforced());
+    EXPECT_EQ(Utils::defaultSaveFormat(), "ODF");
+}
+
+TEST_F(DefaultSaveFormatTest, EnforcedWithoutSystemFormatIsOoxml)
+{
+    enforce();
+    setUser("ODF");
+    EXPECT_EQ(Utils::defaultSaveFormat(), "OOXML");
+}
+
+TEST_F(DefaultSaveFormatTest, ValuesAreCaseInsensitive)
+{
+    setUser("odf");
+    EXPECT_EQ(Utils::defaultSaveFormat(), "ODF");
+}
+
+TEST_F(DefaultSaveFormatTest, MalformedValuesCountAsNotSet)
+{
+    setSystem("ODF");
+    setUser("docx");
+    EXPECT_EQ(Utils::defaultSaveFormat(), "ODF");
+
+    setSystem("open document");
+    EXPECT_EQ(Utils::defaultSaveFormat(), "OOXML");
 }
