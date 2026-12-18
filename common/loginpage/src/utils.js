@@ -33,6 +33,11 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 'use strict';
 
 (function($) {
@@ -509,6 +514,16 @@ utils.fn.getToolMenuItemOrder = function(item) {
 
         let $items = $menu.find('.menu-item:not(.bottom)');
         return { item: $items.length ? $items.last() : $menu.find('.tool-quick-menu').get(0), after: true };
+    }
+};
+
+// window:features from the app: skiptoparea is the height the native title bar covers at the top
+// of the page (macOS window mode, where the start page runs under the traffic lights)
+utils.fn.applyWindowFeatures = function(param) {
+    let features = {};
+    try { features = JSON.parse(param) || {}; } catch (e) {}
+    if ('skiptoparea' in features) {
+        document.documentElement.style.setProperty('--window-skip-top', (parseInt(features.skiptoparea) || 0) + 'px');
     }
 };
 

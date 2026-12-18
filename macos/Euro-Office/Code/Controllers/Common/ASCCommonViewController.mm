@@ -76,6 +76,7 @@
 #import "ASCBrowserAuth.h"
 #import "ASCPresentationReporter.h"
 #import "ASCLicenseController.h"
+#import "ASCWindowMode.h"
 #import <Carbon/Carbon.h>
 #import <QuartzCore/QuartzCore.h>
 
@@ -122,6 +123,9 @@
     addObserverFor(CEFEventNamePortalSSO, @selector(onCEFPortalSSO:));
     addObserverFor(CEFEventNameFilesCheck, @selector(onCEFFilesCheck:));
     addObserverFor(CEFEventNameStartPageReady, @selector(onCEFStartPageReady:));
+    addObserverFor(ASCEventNameEditorWindowModeChanged, @selector(onEditorWindowModeChanged:));
+    addObserverFor(NSWindowDidEnterFullScreenNotification, @selector(onEditorWindowModeChanged:));
+    addObserverFor(NSWindowDidExitFullScreenNotification, @selector(onEditorWindowModeChanged:));
     addObserverFor(CEFEventNameEditorAppReady, @selector(onCEFEditorAppReady:));
     addObserverFor(CEFEventNameEditorAppActionRequest, @selector(onCEFEditorAppActionRequest:));
     addObserverFor(CEFEventNameEditorOpenFolder, @selector(onCEFEditorOpenFolder:));
@@ -1098,7 +1102,28 @@
     }
 }
 
+- (void)onEditorWindowModeChanged:(NSNotification *)notification {
+    [self updateWindowModeLayout];
+}
+
+// Window mode without tabs: no tab bar, the start page keeps the title bar area free for the traffic lights
+- (void)updateWindowModeLayout {
+    ASCTitleWindowController *windowController = (ASCTitleWindowController *)self.view.window.windowController;
+    if (![windowController isKindOfClass:[ASCTitleWindowController class]]) {
+        return;
+    }
+    AppDelegate *app = (AppDelegate *)[NSApp delegate];
+    BOOL fullScreen = (windowController.window.styleMask & NSWindowStyleMaskFullScreen) != 0;
+    BOOL hide = [ASCWindowMode shouldHideTabBarInWindowMode:[app preferOpenEditorWindow]
+                                                   tabCount:self.tabsControl.tabs.count
+                                                 fullScreen:fullScreen];
+    CGFloat inset = [windowController setTabBarHidden:hide];
+    NSDictionary *windowFeatures = @{@"skiptoparea": @(inset), @"singlewindow": @NO};
+    [self.cefStartPageView sendCommand:@"window:features" withParam:[windowFeatures jsonString]];
+}
+
 - (void)onCEFStartPageReady:(NSNotification *)notification {
+    [self updateWindowModeLayout];
     
     NSString * uiTheme = [[NSUserDefaults standardUserDefaults] valueForKey:ASCUserUITheme] ?:
     [ASCThemesController defaultThemeId:[ASCThemesController isCurrentThemeDark]];
@@ -1310,6 +1335,7 @@
 //}
 
 - (void)tabs:(ASCTabsControl *)control didAddTab:(ASCTabView *)tab {
+    dispatch_async(dispatch_get_main_queue(), ^{ [self updateWindowModeLayout]; });
     if (tab.params) {
         BOOL isReattaching = [tab.params[@"reattaching"] boolValue];
         NSCefView *existingCefView = (NSCefView *)tab.webView;
@@ -1491,6 +1517,7 @@
 }
 
 - (void)tabs:(ASCTabsControl *)control didRemovedTab:(ASCTabView *)tab {
+    dispatch_async(dispatch_get_main_queue(), ^{ [self updateWindowModeLayout]; });
     BOOL isDetached = [tab.params[@"detached"] boolValue];
 
     if (!isDetached) {

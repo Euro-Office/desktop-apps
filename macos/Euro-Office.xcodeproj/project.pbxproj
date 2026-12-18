@@ -34,6 +34,8 @@
 		5A9D7AE8289336130069EE5A /* ASCEditorJSVariables.mm in Sources */ = {isa = PBXBuildFile; fileRef = 5A9D7AE7289336130069EE5A /* ASCEditorJSVariables.mm */; };
 		5A9F8D392848AA07007CA93F /* file-xlsm.icns in Resources */ = {isa = PBXBuildFile; fileRef = 5A9F8D382848AA06007CA93F /* file-xlsm.icns */; };
 		5AA06CBD27AC3BA000D67BEE /* ASCLinguist.m in Sources */ = {isa = PBXBuildFile; fileRef = 5AA06CBC27AC3BA000D67BEE /* ASCLinguist.m */; };
+		5E76BEE779C9D3357C8968B7 /* ASCWindowMode.m in Sources */ = {isa = PBXBuildFile; fileRef = 3BBC0EDC533B98AAF6189AFF /* ASCWindowMode.m */; };
+		E76D41E881EE4562AFA8F61B /* ASCWindowModeTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 09FA3C27A7BE9C31E2EDDAD2 /* ASCWindowModeTests.m */; };
 		5AA2F5842D5B824300C9DDC9 /* file-hwpx.icns in Resources */ = {isa = PBXBuildFile; fileRef = 5AA2F5822D5B824300C9DDC9 /* file-hwpx.icns */; };
 		5AA2F5872D5B824300C9DDC9 /* file-hwp.icns in Resources */ = {isa = PBXBuildFile; fileRef = 5AA2F5832D5B824300C9DDC9 /* file-hwp.icns */; };
 		5AAE526D28B53B9A001E31F4 /* ASCThemesController.m in Sources */ = {isa = PBXBuildFile; fileRef = 5AAE526C28B53B9A001E31F4 /* ASCThemesController.m */; };
@@ -444,6 +446,9 @@
 		5A9F8D382848AA06007CA93F /* file-xlsm.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = "file-xlsm.icns"; sourceTree = "<group>"; };
 		5AA06CBB27AC3BA000D67BEE /* ASCLinguist.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ASCLinguist.h; sourceTree = "<group>"; };
 		5AA06CBC27AC3BA000D67BEE /* ASCLinguist.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ASCLinguist.m; sourceTree = "<group>"; };
+		998D6785B9CDF42330C7186D /* ASCWindowMode.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ASCWindowMode.h; sourceTree = "<group>"; };
+		3BBC0EDC533B98AAF6189AFF /* ASCWindowMode.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ASCWindowMode.m; sourceTree = "<group>"; };
+		09FA3C27A7BE9C31E2EDDAD2 /* ASCWindowModeTests.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = ASCWindowModeTests.m; sourceTree = "<group>"; };
 		5AA2F5822D5B824300C9DDC9 /* file-hwpx.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = "file-hwpx.icns"; sourceTree = "<group>"; };
 		5AA2F5832D5B824300C9DDC9 /* file-hwp.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = "file-hwp.icns"; sourceTree = "<group>"; };
 		5AA2F58A2DC16E7E00C9DDC9 /* ur-PK */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ur-PK"; path = "ur-PK.lproj/Document-Sign.strings"; sourceTree = "<group>"; };
@@ -790,6 +795,7 @@
 			children = (
 				16BB300CBF2BA60FBD9DBF90 /* ASCFileCloseTests.m */,
 				6740EE359BDA2CBC61E104FA /* ASCDetachedTabTests.m */,
+				09FA3C27A7BE9C31E2EDDAD2 /* ASCWindowModeTests.m */,
 			);
 			name = "Euro-OfficeTests";
 			path = "Euro-OfficeTests";
@@ -1374,6 +1380,8 @@
 				FC3BFE0C1BBEBB7B0040C904 /* ASCApplicationManager.h */,
 				5AA06CBB27AC3BA000D67BEE /* ASCLinguist.h */,
 				5AA06CBC27AC3BA000D67BEE /* ASCLinguist.m */,
+				998D6785B9CDF42330C7186D /* ASCWindowMode.h */,
+				3BBC0EDC533B98AAF6189AFF /* ASCWindowMode.m */,
 				FC3B77831BB2A94300DB9705 /* ASCEventsController.h */,
 				FC3B77841BB2A94300DB9705 /* ASCEventsController.mm */,
 				308DF3AD762A24ACFD680EAF /* ASCBrowserAuth.h */,
@@ -1752,6 +1760,7 @@
 			files = (
 				1BD986611FC952AE8BBB505D /* ASCFileCloseTests.m in Sources */,
 				4A14A80AF99A65869F231486 /* ASCDetachedTabTests.m in Sources */,
+				E76D41E881EE4562AFA8F61B /* ASCWindowModeTests.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1824,6 +1833,7 @@
 				FCB4C6F526DD018B0012C20D /* ASCConstants.m in Sources */,
 				FCB4C6F626DD018B0012C20D /* GTMNSString+HTML.m in Sources */,
 				5AA06CBD27AC3BA000D67BEE /* ASCLinguist.m in Sources */,
+				5E76BEE779C9D3357C8968B7 /* ASCWindowMode.m in Sources */,
 				FCB4C6F726DD018B0012C20D /* ASCTabTouchBar.m in Sources */,
 				FCB4C6F826DD018B0012C20D /* AppDelegate.mm in Sources */,
 				FCB4C6F926DD018B0012C20D /* NSAlert+SynchronousSheet.m in Sources */,

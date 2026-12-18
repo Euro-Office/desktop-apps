@@ -123,6 +123,16 @@
     return frame;
 }
 
+- (CGFloat)setTabBarHidden:(BOOL)hidden {
+    if (hidden) {
+        self.window.styleMask |= NSWindowStyleMaskFullSizeContentView;
+    } else {
+        self.window.styleMask &= ~NSWindowStyleMaskFullSizeContentView;
+    }
+    [self.titlebarController setTabBarHidden:hidden];
+    return hidden ? NSHeight(self.titlebarController.view.frame) : 0;
+}
+
 - (float)defaultTitleBarHeight {
     NSRect frame = NSMakeRect(0, 0, 800, 600);
     NSRect contentRect = [NSWindow contentRectForFrameRect:frame styleMask: NSWindowStyleMaskTitled];

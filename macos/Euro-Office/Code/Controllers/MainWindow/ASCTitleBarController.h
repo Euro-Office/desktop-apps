@@ -58,6 +58,8 @@
 @interface ASCTitleBarController : NSViewController
 - (void)attachEditor:(NSView *)cefView atScreenPoint:(NSPoint)screenPoint;
 - (BOOL)canPinTabAtPoint:(NSPoint)screenPoint;
+// Hides the tab bar but keeps the traffic lights, which move to the window's own title bar
+- (void)setTabBarHidden:(BOOL)hidden;
 @property (weak) IBOutlet ASCTabsControl *tabsControl;
 
 @property (nonatomic, assign) id <ASCTitleBarControllerDelegate> delegate;
