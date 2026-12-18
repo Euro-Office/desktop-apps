@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.si = {
     welWelcome: 'ඔන්ලිඔෆිස් වැඩතල සංස්කරක වෙත පිළිගනිමු!',
     welDescr: 'මාර්ගඅපගතව ලේඛනවල වැඩ කරන්න හෝ කට්ටලය ඔබගේ මේඝයට සම්බන්ධ කරන්න: ඔන්ලිඔෆිස්, ඔව්න්ක්ලවුඩ්, නෙක්ස්ක්ලවුඩ්.',
