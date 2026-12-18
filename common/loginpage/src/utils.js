@@ -373,6 +373,14 @@ utils.fileExtensionToFileFormat = function(extension) {
 };
 
 utils.fn = {};
+
+// A cloud's own icon for the Clouds list, sent by its page with "portal:login".
+// Only an inline base64 image is taken, so the start page never loads anything
+// from the cloud and the value can't break out of the src attribute.
+utils.fn.portalIcon = function(icon) {
+    return typeof icon == 'string' && icon.length <= 65536 &&
+        /^data:image\/(png|jpeg|gif|webp|svg\+xml);base64,[A-Za-z0-9+\/]+={0,2}$/.test(icon) ? icon : undefined;
+};
 utils.fn.extend = function(dest, src) {
     for (var prop in src) {
         if (src.hasOwnProperty(prop)) {

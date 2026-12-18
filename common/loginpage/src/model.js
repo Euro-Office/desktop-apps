@@ -238,6 +238,7 @@ function PortalModel(attributes) {
     this.user   = attributes.user || '';
     this.email  = attributes.email || '';
     this.provider = _back_compat_provider(attributes.provider) || 'onlyoffice';
+    this.icon   = utils.fn.portalIcon(attributes.icon);
 };
 
 PortalModel.prototype = Object.create(Model.prototype); /*new Model();*/
