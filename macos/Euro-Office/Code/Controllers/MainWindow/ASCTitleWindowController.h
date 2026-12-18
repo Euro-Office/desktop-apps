@@ -52,5 +52,7 @@
 @interface ASCTitleWindowController : NSWindowController
 - (BOOL)shouldPerformClose;
 - (NSRect)normalFrame;
+// The page runs under the title bar with only the traffic lights on top; returns the height it has to keep free
+- (CGFloat)setTabBarHidden:(BOOL)hidden;
 @property (nonatomic) ASCTitleBarController *titlebarController;
 @end

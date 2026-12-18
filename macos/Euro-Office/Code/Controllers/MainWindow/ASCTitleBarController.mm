@@ -323,6 +323,19 @@ static float kASCRTLTabsRightMargin = 0;
     self.tabsControl.frame  = CGRectMake(rtlDependedTabsLeftOffset, 0, MIN(actualTabsWidth, maxTabsWidth), CGRectGetHeight(self.tabsControl.frame));
 }
 
+- (void)setTabBarHidden:(BOOL)hidden {
+    NSView *titlebarView = self.view.superview;
+    if (!titlebarView || self.view.hidden == hidden) {
+        return;
+    }
+    NSView *buttonsParent = hidden ? titlebarView : self.view;
+    for (NSView *button in self.standardButtonsDefaults) {
+        [buttonsParent addSubview:button];
+    }
+    self.view.hidden = hidden;
+    [self doLayout];
+}
+
 - (void)viewWillTransitionToSize:(NSSize)newSize {
     [self doLayout];
 }

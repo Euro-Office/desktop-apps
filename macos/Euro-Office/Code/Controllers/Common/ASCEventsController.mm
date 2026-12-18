@@ -753,6 +753,7 @@ public:
                                 if ( [json objectForKey:@"editorwindowmode"] != nil ) {
                                     CAscApplicationManager * appManager = [NSAscApplicationWorker getAppManager];
                                     appManager->GetUserSettings()->Set(L"editor-window-mode", [json[@"editorwindowmode"] boolValue] ? L"1" : L"0");
+                                    [[NSNotificationCenter defaultCenter] postNotificationName:ASCEventNameEditorWindowModeChanged object:nil];
                                 }
 
                                 if ( [json objectForKey:@"spellcheckdetect"] != nil ) {
