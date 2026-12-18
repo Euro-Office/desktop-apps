@@ -48,6 +48,7 @@
 #import "ASCEditorWindowController.h"
 #import "ASCEditorWindow.h"
 #import "AppDelegate.h"
+#import "ASCWindowMode.h"
 #import "ASCConstants.h"
 #import "AnalyticsHelper.h"
 #import "ASCHelper.h"
@@ -152,6 +153,17 @@
     
     if (app.waitingForTerminateApp && app.editorWindowControllers.count > 0) {
         [app safeCloseEditorWindows];
+    }
+
+    // Window mode hides the start window while documents are open: bring it back in this window's place
+    NSArray *editorWindows = [app.editorWindowControllers valueForKey:@"window"];
+    if (app.startWindowHiddenForDocument &&
+        [ASCWindowMode shouldShowStartWindow:app.mainWindowController.window
+                          afterClosingEditor:window
+                               editorWindows:editorWindows
+                                 terminating:app.waitingForTerminateApp]) {
+        BOOL fullScreen = (window.styleMask & NSWindowStyleMaskFullScreen) != 0;
+        [app presentMainWindowWithFrame:fullScreen ? NSZeroRect : window.frame];
     }
 }
 

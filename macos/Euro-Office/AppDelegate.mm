@@ -56,6 +56,7 @@
 #import "ASCEditorWindowController.h"
 #import "ASCEditorWindow.h"
 #import "ASCTitleWindow.h"
+#import "ASCWindowMode.h"
 #import "ASCSharedSettings.h"
 #import "ASCTabView.h"
 #import "NSString+Extensions.h"
@@ -492,7 +493,33 @@
     return YES;
 }
 
+- (void)presentMainWindowWithFrame:(NSRect)frame {
+    NSWindow *window = self.mainWindowController.window;
+    if (window && !window.isVisible && !NSIsEmptyRect(frame)) {
+        [window setFrame:frame display:NO];
+    }
+    [self presentMainWindow];
+}
+
+- (BOOL)applicationShouldHandleReopen:(NSApplication *)sender hasVisibleWindows:(BOOL)hasVisibleWindows {
+    if (!hasVisibleWindows && self.mainWindowController) {
+        [self presentMainWindow];
+        return NO;
+    }
+    return YES;
+}
+
+- (IBAction)onMenuNewWindow:(NSMenuItem *)sender {
+    NSWindow *keyWindow = [NSApp keyWindow];
+    NSRect frame = NSZeroRect;
+    if ([keyWindow isKindOfClass:[ASCEditorWindow class]] && !(keyWindow.styleMask & NSWindowStyleMaskFullScreen)) {
+        frame = NSOffsetRect(keyWindow.frame, 30, -30);
+    }
+    [self presentMainWindowWithFrame:frame];
+}
+
 - (void)presentMainWindow {
+    self.startWindowHiddenForDocument = NO;
     if (self.mainWindowController) {
         [self.mainWindowController.window makeKeyAndOrderFront:nil];
     } else {
@@ -557,6 +584,8 @@
     } else if ([item action] == @selector(onMenuEULA:)) {
         return YES;
     } else if ([item action] == @selector(onPreferences:)) {
+        return YES;
+    } else if ([item action] == @selector(onMenuNewWindow:)) {
         return YES;
     }
     
@@ -1133,11 +1162,18 @@
             }
             
             ASCEditorWindowController *windowController = nil;
+            NSWindow *startWindow = nil;
             if (self.mainWindowController && self.mainWindowController.window) {
                 ASCTitleWindowController *mainWindowController = (ASCTitleWindowController *)self.mainWindowController;
+                ASCCommonViewController *common = (ASCCommonViewController *)mainWindowController.contentViewController;
+                if ([ASCWindowMode canReplaceStartWindow:mainWindowController.window tabCount:common.tabsControl.tabs.count]) {
+                    startWindow = mainWindowController.window;
+                }
                 NSRect mainFrame = [mainWindowController normalFrame];
-                mainFrame.origin.x += 30;
-                mainFrame.origin.y -= 30;
+                if (!startWindow) {
+                    mainFrame.origin.x += 30;
+                    mainFrame.origin.y -= 30;
+                }
                 windowController = [ASCEditorWindowController initWithFrame:mainFrame];
                 if ( [mainWindowController.window isZoomed] ) {
                     [windowController.window setIsZoomed:YES];
@@ -1160,6 +1196,11 @@
             }
             
             [editorWindow makeKeyAndOrderFront:nil];
+            // The document takes the start window's place
+            if (startWindow) {
+                [startWindow orderOut:nil];
+                self.startWindowHiddenForDocument = YES;
+            }
             
             NSDictionary *windowFeatures = @{@"skiptoparea": TOOLBTN_HEIGHT, @"singlewindow": @YES};
             [cefView sendCommand:@"window:features" withParam:[windowFeatures jsonString]];

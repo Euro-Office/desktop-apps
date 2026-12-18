@@ -53,9 +53,14 @@
 - (BOOL)shouldTerminateApplication;
 - (void)safeCloseEditorWindows;
 - (void)presentMainWindow;
+// Moves the start window to frame first when it is hidden (window mode)
+- (void)presentMainWindowWithFrame:(NSRect)frame;
+- (BOOL)preferOpenEditorWindow;
 - (void)dragDetachedTab:(NSView *)cefView atScreenPoint:(NSPoint)screenPoint withEvent:(NSEvent *)event;
 
 @property (nonatomic) BOOL waitingForTerminateApp;
+// Window mode hid the start window because a document took its place
+@property (nonatomic) BOOL startWindowHiddenForDocument;
 @property (nonatomic) NSWindowController *mainWindowController;
 @property (nonatomic) NSMutableArray *editorWindowControllers;
 @property (nonatomic) NSUInteger documentNameCounter;
