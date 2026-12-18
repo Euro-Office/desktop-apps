@@ -910,8 +910,7 @@ QString Utils::defaultSaveFormat()
                _value.compare(SAVE_FORMAT_OOXML, Qt::CaseInsensitive) == 0 ? SAVE_FORMAT_OOXML : QString();
     };
 
-    GET_REGISTRY_SYSTEM(reg_system)
-    if ( !reg_system.value("EnforceDefaultFormat", false).toBool() ) {
+    if ( !defaultSaveFormatEnforced() ) {
         /* the user scope falls back to the system scope by default, which would
          * make an administrator's value indistinguishable from one the user has
          * picked for themselves */
@@ -923,6 +922,7 @@ QString Utils::defaultSaveFormat()
             return _user;
     }
 
+    GET_REGISTRY_SYSTEM(reg_system)
     const QString _system = _format(reg_system);
     return _system.isEmpty() ? APP_DEFAULT_SAVE_FORMAT : _system;
 }
