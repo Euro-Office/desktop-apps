@@ -86,6 +86,11 @@ struct COpenOptions {
     enum class eWidgetType {window, tab};
     eWidgetType parent_widget = eWidgetType::tab;
     QString cloud;
+
+    // etRecoveryFile: open the recovered document as the original file it was
+    // recorded for, so saving overwrites that file (the SDK falls back to a new
+    // document if there is none); false opens it as a new, unsaved document.
+    bool recover_attach = true;
 };
 
 class CAscTabWidget : public QStackedWidget, public CScalingWrapper

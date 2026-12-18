@@ -122,9 +122,9 @@ void CCefViewEditor::CreateLocalFile(const AscEditorType& type, const int&, cons
     record("CCefViewEditor::CreateLocalFile", std::to_wstring((int)type) + L" " + sName);
 }
 
-bool CCefViewEditor::OpenRecoverFile(const int& nId)
+bool CCefViewEditor::OpenRecoverFile(const int& nId, bool bAttachToOriginal, const std::wstring& sOpenedPath)
 {
-    record("CCefViewEditor::OpenRecoverFile", std::to_wstring(nId));
+    record("CCefViewEditor::OpenRecoverFile", std::to_wstring(nId) + (bAttachToOriginal ? L" attach" : L" copy") + (sOpenedPath.empty() ? L"" : L" " + sOpenedPath));
     return true;
 }
 

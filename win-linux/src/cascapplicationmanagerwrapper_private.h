@@ -52,6 +52,7 @@
 #include "components/cmessage.h"
 #include "cprintdata.h"
 #include "clogger.h"
+#include "crecoveryprompt.h"
 #include <QApplication>
 #include <QDir>
 #include <QJsonParseError>
@@ -552,6 +553,19 @@ public:
     auto openDocument(const COpenOptions& opts) -> bool
     {
         COpenOptions opts_ext{opts};
+
+        // Unsaved changes left by a crash: ask first. Cancel opens nothing, and isn't an error.
+        QWidget * prompt_parent = nullptr;
+        if ( CEditorWindow * editor = m_appmanager.editorWindowFromViewId(opts.parent_id) ) {
+            prompt_parent = editor->handle();
+        }
+        else if ( m_appmanager.mainWindow() ) {
+            prompt_parent = m_appmanager.mainWindow()->handle();
+        }
+        if ( !CRecoveryPrompt::resolve(opts_ext, prompt_parent) ) {
+            return true;
+        }
+
         if ( preferOpenEditorWindow() ) {
             GET_REGISTRY_USER(reg_user);
             bool isMaximized = false;

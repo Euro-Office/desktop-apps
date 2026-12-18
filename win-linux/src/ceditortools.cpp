@@ -49,6 +49,7 @@
 #include "cfilechecker.h"
 #include "OfficeFileFormats.h"
 #include "components/cmessage.h"
+#include "crecoveryprompt.h"
 #include <QApplication>
 #include <QDir>
 #include <QJsonObject>
@@ -438,7 +439,7 @@ namespace CEditorTools
             panel->openLocalFile(opts.wurl, _file_format, params);
         } else
         if (opts.srctype == etRecoveryFile) {
-            result = panel->openRecoverFile(opts.id);
+            result = panel->openRecoverFile(opts.id, opts.recover_attach, opts.wurl);
         } else
         if (opts.srctype == etRecentFile) {
             if ( opts.id < 0 ) {
@@ -472,7 +473,8 @@ namespace CEditorTools
             }
             data->setCloudName(opts.cloud);
             data->setIsLocal( opts.srctype == etLocalFile || opts.srctype == etNewFile || opts.srctype == etTemplateFile ||
-                           (opts.srctype == etRecentFile && !CExistanceController::isFileRemote(opts.url)) );
+                           (opts.srctype == etRecentFile && !CExistanceController::isFileRemote(opts.url)) ||
+                           CRecoveryPrompt::opensOriginal(opts) );
 
             if ( opts.srctype == etNewFile )
                 data->setContentType(editorTypeFromFormat(opts.format));

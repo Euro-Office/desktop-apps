@@ -95,6 +95,9 @@
 #define BTN_TEXT_RESTART    QObject::tr("Restart Now")
 #define BTN_TEXT_SAVEANDINS QObject::tr("Save and Install Now")
 #define BTN_TEXT_DOWNLOAD   QObject::tr("Download update")
+#define BTN_TEXT_RECOVER     QObject::tr("Recover")
+#define BTN_TEXT_RECOVERCOPY QObject::tr("Recover as copy")
+#define BTN_TEXT_DISCARD     QObject::tr("Don't recover")
 
 #define TEXT_CANCEL toCharPtr(BTN_TEXT_CANCEL)
 #define TEXT_YES    toCharPtr(BTN_TEXT_YES)
@@ -111,6 +114,14 @@
 #define TEXT_RESTART    toCharPtr(BTN_TEXT_RESTART)
 #define TEXT_SAVEANDINS toCharPtr(BTN_TEXT_SAVEANDINS)
 #define TEXT_DOWNLOAD   toCharPtr(BTN_TEXT_DOWNLOAD)
+#define TEXT_RECOVER     toCharPtr(BTN_TEXT_RECOVER)
+#define TEXT_RECOVERCOPY toCharPtr(BTN_TEXT_RECOVERCOPY)
+#define TEXT_DISCARD     toCharPtr(BTN_TEXT_DISCARD)
+
+// Results of the recovery buttons, which have no stock id (Windows) or response (GTK)
+#define ID_RECOVER       1001
+#define ID_RECOVERCOPY   1002
+#define ID_DISCARD       1003
 
 #define MSG_ICON_WIDTH  44
 #define MSG_ICON_HEIGHT 44
@@ -427,7 +438,10 @@ void QtMsg::setButtons(std::initializer_list<QString> btns)
             {MODAL_RESULT_DOWNLOAD,  BTN_TEXT_DOWNLOAD},
             {MODAL_RESULT_INSTALL,   BTN_TEXT_INSTALL},
             {MODAL_RESULT_INSLATER,  BTN_TEXT_INSLATER},
-            {MODAL_RESULT_RESTART,   BTN_TEXT_RESTART}
+            {MODAL_RESULT_RESTART,   BTN_TEXT_RESTART},
+            {MODAL_RESULT_RECOVER,     BTN_TEXT_RECOVER},
+            {MODAL_RESULT_RECOVERCOPY, BTN_TEXT_RECOVERCOPY},
+            {MODAL_RESULT_DISCARD,     BTN_TEXT_DISCARD}
         };
 
         m_boxButtons->layout()->addWidget(_btn);
@@ -459,6 +473,12 @@ void QtMsg::setButtons(MsgBtns btns)
     case MsgBtns::mbSkipRemindInstall:        setButtons({BTN_TEXT_SKIPVER, BTN_TEXT_REMIND, DEFAULT_BUTTON(BTN_TEXT_INSTALL)}); break;
     case MsgBtns::mbSkipRemindSaveandinstall: setButtons({BTN_TEXT_SKIPVER, BTN_TEXT_REMIND, DEFAULT_BUTTON(BTN_TEXT_INSTALL)}); break;
     case MsgBtns::mbSkipRemindDownload:       setButtons({BTN_TEXT_SKIPVER, BTN_TEXT_REMIND, DEFAULT_BUTTON(BTN_TEXT_DOWNLOAD)}); break;
+    case MsgBtns::mbDefRecoverCopyDiscardCancel:
+        setButtons({DEFAULT_BUTTON(BTN_TEXT_RECOVER), BTN_TEXT_RECOVERCOPY, BTN_TEXT_DISCARD, BTN_TEXT_CANCEL});
+        break;
+    case MsgBtns::mbRecoverDefCopyDiscardCancel:
+        setButtons({BTN_TEXT_RECOVER, DEFAULT_BUTTON(BTN_TEXT_RECOVERCOPY), BTN_TEXT_DISCARD, BTN_TEXT_CANCEL});
+        break;
     default: break;
     }
 }
@@ -488,6 +508,8 @@ int QtMsg::showMessage(QWidget *parent,
 #ifdef __linux__
     WindowHelper::CParentDisable oDisabler(parent);
 #endif
+    // Closing the dialog (Esc, window close) sets no result: don't return the previous dialog's.
+    m_modalresult = MODAL_RESULT_CANCEL;
     QtMsg dlg(parent);
     if (AscAppManager::isRtlEnabled()) {
 #ifdef _WIN32
@@ -700,6 +722,15 @@ int showMessage(QWidget *parent, const QString &msg, MsgType msgType, MsgBtns ms
         pButtons[1] = {IDNO,  TEXT_REMIND};
         pButtons[2] = {IDYES, TEXT_DOWNLOAD};
         break;
+    case MsgBtns::mbDefRecoverCopyDiscardCancel:
+    case MsgBtns::mbRecoverDefCopyDiscardCancel:
+        cButtons = 4;
+        pButtons = new TASKDIALOG_BUTTON[cButtons];
+        pButtons[0] = {ID_RECOVER, TEXT_RECOVER};
+        pButtons[1] = {ID_RECOVERCOPY, TEXT_RECOVERCOPY};
+        pButtons[2] = {ID_DISCARD, TEXT_DISCARD};
+        pButtons[3] = {IDCANCEL, TEXT_CANCEL};
+        break;
     default:
         cButtons = 1;
         pButtons = new TASKDIALOG_BUTTON[cButtons];
@@ -723,6 +754,8 @@ int showMessage(QWidget *parent, const QString &msg, MsgType msgType, MsgBtns ms
     case MsgBtns::mbSkipRemindInstall:        nDefltBtn = IDYES; break;
     case MsgBtns::mbSkipRemindSaveandinstall: nDefltBtn = IDYES; break;
     case MsgBtns::mbSkipRemindDownload:       nDefltBtn = IDYES; break;
+    case MsgBtns::mbDefRecoverCopyDiscardCancel: nDefltBtn = ID_RECOVER; break;
+    case MsgBtns::mbRecoverDefCopyDiscardCancel: nDefltBtn = ID_RECOVERCOPY; break;
     default:                        nDefltBtn = IDOK; break;
     }
 
@@ -803,6 +836,9 @@ int showMessage(QWidget *parent, const QString &msg, MsgType msgType, MsgBtns ms
     case IDRETRY:  result = (msgBtns == MsgBtns::mbSkipRemindInstall || msgBtns == MsgBtns::mbSkipRemindSaveandinstall
                                 || msgBtns == MsgBtns::mbSkipRemindDownload) ? MODAL_RESULT_SKIPVER : MODAL_RESULT_SKIP;
         break;
+    case ID_RECOVER:     result = MODAL_RESULT_RECOVER; break;
+    case ID_RECOVERCOPY: result = MODAL_RESULT_RECOVERCOPY; break;
+    case ID_DISCARD:     result = MODAL_RESULT_DISCARD; break;
     case IDCANCEL:
     default:
         break;
@@ -959,6 +995,13 @@ int showMessage(QWidget *parent, const QString &msg, MsgType msgType, MsgBtns ms
         AddButton(TEXT_REMIND, GTK_RESPONSE_NO);
         AddButton(TEXT_DOWNLOAD, GTK_RESPONSE_YES);
         break;
+    case MsgBtns::mbDefRecoverCopyDiscardCancel:
+    case MsgBtns::mbRecoverDefCopyDiscardCancel:
+        AddButton(TEXT_RECOVER, ID_RECOVER);
+        AddButton(TEXT_RECOVERCOPY, ID_RECOVERCOPY);
+        AddButton(TEXT_DISCARD, ID_DISCARD);
+        AddButton(TEXT_CANCEL, GTK_RESPONSE_CANCEL);
+        break;
     default:
         AddButton(TEXT_OK, GTK_RESPONSE_OK);
         break;
@@ -979,6 +1022,8 @@ int showMessage(QWidget *parent, const QString &msg, MsgType msgType, MsgBtns ms
     case MsgBtns::mbSkipRemindInstall: GrabFocus(GTK_RESPONSE_YES); break;
     case MsgBtns::mbSkipRemindSaveandinstall: GrabFocus(GTK_RESPONSE_YES); break;
     case MsgBtns::mbSkipRemindDownload: GrabFocus(GTK_RESPONSE_YES); break;
+    case MsgBtns::mbDefRecoverCopyDiscardCancel: GrabFocus(ID_RECOVER); break;
+    case MsgBtns::mbRecoverDefCopyDiscardCancel: GrabFocus(ID_RECOVERCOPY); break;
     default: GrabFocus(GTK_RESPONSE_OK); break;
     }
 
@@ -1001,6 +1046,9 @@ int showMessage(QWidget *parent, const QString &msg, MsgType msgType, MsgBtns ms
     case GTK_RESPONSE_REJECT:  result = (msgBtns == MsgBtns::mbSkipRemindInstall || msgBtns == MsgBtns::mbSkipRemindSaveandinstall
                                             || msgBtns == MsgBtns::mbSkipRemindDownload) ? MODAL_RESULT_SKIPVER : MODAL_RESULT_SKIP;
         break;
+    case ID_RECOVER:     result = MODAL_RESULT_RECOVER; break;
+    case ID_RECOVERCOPY: result = MODAL_RESULT_RECOVERCOPY; break;
+    case ID_DISCARD:     result = MODAL_RESULT_DISCARD; break;
     case GTK_RESPONSE_DELETE_EVENT:
     case GTK_RESPONSE_CANCEL:
     default:

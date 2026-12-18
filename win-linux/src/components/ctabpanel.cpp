@@ -189,9 +189,9 @@ void CTabPanel::createLocalFile(int templateid, const std::wstring& name)
     static_cast<CCefViewEditor *>(m_pViewer->GetCefView())->CreateLocalFile(AscEditorType::etUndefined, templateid, name);
 }
 
-bool CTabPanel::openRecoverFile(int id)
+bool CTabPanel::openRecoverFile(int id, bool attach, const std::wstring& openedPath)
 {
-    return static_cast<CCefViewEditor *>(m_pViewer->GetCefView())->OpenRecoverFile(id);
+    return static_cast<CCefViewEditor *>(m_pViewer->GetCefView())->OpenRecoverFile(id, attach, openedPath);
 }
 
 bool CTabPanel::openRecentFile(int id)

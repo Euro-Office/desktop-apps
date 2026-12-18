@@ -55,6 +55,7 @@
 #include <QTimer>
 #include <QApplication>
 #include <QGuiApplication>
+#include "crecoveryprompt.h"
 #include <QAction>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -971,6 +972,11 @@ void CMainWindow::doOpenLocalFile(COpenOptions& opts)
         return;
     }
 
+    // An open tab is just brought forward; otherwise offer any unsaved changes left by a crash.
+    if (m_pTabs->tabIndexByUrl(opts.wurl) < 0 && !CRecoveryPrompt::resolve(opts, this)) {
+        return;
+    }
+
     int result = m_pTabs->openLocalDocument(opts, true);
     if ( !(result < 0) ) {
         toggleButtonMain(false, true);
@@ -1011,8 +1017,17 @@ void CMainWindow::onLocalFileRecent(const COpenOptions& opts)
         }
     } else forcenew = true;
 
+    // An open tab is just brought forward; otherwise offer any unsaved changes left by a crash.
+    COpenOptions open_opts{opts};
+    if ( !forcenew && opts.srctype == etRecentFile &&
+            !AscAppManager::getInstance().GetViewByRecentId(opts.id) && m_pTabs->tabIndexByUrl(opts.wurl) < 0 &&
+            !CRecoveryPrompt::resolve(open_opts, this) )
+    {
+        return;
+    }
+
 //    openLocalFile(opts);
-    int result = m_pTabs->openLocalDocument(opts, true, forcenew);
+    int result = m_pTabs->openLocalDocument(open_opts, true, forcenew);
     if ( !(result < 0) ) {
         toggleButtonMain(false);
     } else

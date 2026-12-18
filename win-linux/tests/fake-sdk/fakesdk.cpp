@@ -48,10 +48,16 @@ namespace FakeSdk
         state().fileFormats[path] = format;
     }
 
+    void setRecover(const std::wstring& path, const CAscRecoverMatch& match)
+    {
+        state().recovers[path] = match;
+    }
+
     void reset()
     {
         state().calls.clear();
         state().fileFormats.clear();
+        state().recovers.clear();
         state().userSettings.clear();
     }
 

@@ -33,6 +33,11 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 #include "components/asctabwidget.h"
 #include <QHBoxLayout>
 #include <QApplication>
@@ -43,6 +48,7 @@
 #include "cfilechecker.h"
 #include "ceditortools.h"
 #include "ctabundockevent.h"
+#include "crecoveryprompt.h"
 
 #define indexIsValid(i) (!(i < 0) && i < count())
 
@@ -267,7 +273,7 @@ int CAscTabWidget::addEditor(const COpenOptions& opts)
         pView->openLocalFile(opts.wurl, file_format, L"");
     } else
     if (opts.srctype == etRecoveryFile) {
-        res_open = pView->openRecoverFile(opts.id);
+        res_open = pView->openRecoverFile(opts.id, opts.recover_attach, opts.wurl);
     } else
     if (opts.srctype == etRecentFile) {
         res_open = pView->openRecentFile(opts.id);
@@ -282,7 +288,8 @@ int CAscTabWidget::addEditor(const COpenOptions& opts)
         CAscTabData * data = new CAscTabData(opts.name);
         data->setUrl(opts.wurl);
         data->setIsLocal( opts.srctype == etLocalFile || opts.srctype == etNewFile ||
-                       (opts.srctype == etRecentFile && !CExistanceController::isFileRemote(opts.url)) );
+                       (opts.srctype == etRecentFile && !CExistanceController::isFileRemote(opts.url)) ||
+                       CRecoveryPrompt::opensOriginal(opts) );
 
         data->setContentType(CEditorTools::editorTypeFromFormat(opts.format));
         data->setChanged(opts.srctype == etRecoveryFile);

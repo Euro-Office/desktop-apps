@@ -73,7 +73,7 @@ public:
     void createLocalFile(AscEditorType nFileFormat, const std::wstring& sName = L"");
     void createLocalFile(const std::wstring& templatepath, const std::wstring& name);
     void createLocalFile(int templateid, const std::wstring& name);
-    bool openRecoverFile(int id);
+    bool openRecoverFile(int id, bool attach = true, const std::wstring& openedPath = {});
     bool openRecentFile(int id);
     bool isReady();
     bool hasUncommittedChanges();

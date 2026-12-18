@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 #include "applicationmanager_events.h"
+#include "applicationmanager.h"
 
 class CCefView;
 
@@ -38,7 +39,12 @@ namespace FakeSdk
     // (AVS_OFFICESTUDIO_FILE_*); 0, unknown, by default.
     void setFileFormat(const std::wstring& path, int format);
 
-    // Forgets recorded calls, file formats and user settings.
+    // What CAscApplicationManager::FindRecoverByPath() returns for `path` (as
+    // the app passes it); no match by default. DiscardRecoversByPath() forgets
+    // the match and returns its id when it keeps the newest entry.
+    void setRecover(const std::wstring& path, const CAscRecoverMatch& match);
+
+    // Forgets recorded calls, file formats, recovery entries and user settings.
     void reset();
 
     // Used by the fake itself

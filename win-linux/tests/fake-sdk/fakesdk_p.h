@@ -22,6 +22,7 @@ namespace FakeSdk
         std::map<int, CCefView*> views;
         int lastViewId = 0;
         std::map<std::wstring, int> fileFormats;
+        std::map<std::wstring, CAscRecoverMatch> recovers;
         std::map<std::wstring, std::wstring> userSettings;
     };
 

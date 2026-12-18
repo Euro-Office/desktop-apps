@@ -51,6 +51,7 @@ set(COMMON_HEADERS
     src/ctabundockevent.h
     src/ccefeventsgate.h
     src/ceditortools.h
+    src/crecoveryprompt.h
     src/cwindowsqueue.h
     src/ceventdriver.h
     src/cappeventfilter.h
@@ -96,6 +97,7 @@ set(COMMON_SOURCES
     src/ctabundockevent.cpp
     src/ccefeventsgate.cpp
     src/ceditortools.cpp
+    src/crecoveryprompt.cpp
     src/ceventdriver.cpp
     src/cappeventfilter.cpp
     src/iconfactory.cpp

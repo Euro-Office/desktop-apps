@@ -258,6 +258,27 @@ bool CAscApplicationManager::RemoveRecentByViewId(const int& viewId)
     return true;
 }
 
+CAscRecoverMatch CAscApplicationManager::FindRecoverByPath(const std::wstring& sPath)
+{
+    record("CAscApplicationManager::FindRecoverByPath", sPath);
+    auto it = FakeSdk::state().recovers.find(sPath);
+    return it == FakeSdk::state().recovers.end() ? CAscRecoverMatch() : it->second;
+}
+
+int CAscApplicationManager::DiscardRecoversByPath(const std::wstring& sPath, bool bKeepNewest)
+{
+    record("CAscApplicationManager::DiscardRecoversByPath", sPath + (bKeepNewest ? L" keep" : L" all"));
+    auto it = FakeSdk::state().recovers.find(sPath);
+    if (it == FakeSdk::state().recovers.end())
+    {
+        return -1;
+    }
+
+    int id = it->second.Id;
+    FakeSdk::state().recovers.erase(it);
+    return bKeepNewest ? id : -1;
+}
+
 void CAscApplicationManager::SetPortalAuthorization(const std::wstring& sPortal, const std::wstring& sAuthorization)
 {
     record("CAscApplicationManager::SetPortalAuthorization", sPortal + L" " + sAuthorization);

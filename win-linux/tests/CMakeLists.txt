@@ -78,6 +78,13 @@ desktop_test(
 )
 
 desktop_test(
+    NAME    desktopeditors_recoveryprompt_test
+    SOURCES ${CMAKE_CURRENT_LIST_DIR}/recoveryprompt_test.cpp ${DESKTOP_TEST_MAIN}
+    LIBS    desktopeditors_core
+    SCOPE   unit
+)
+
+desktop_test(
     NAME    desktopeditors_editortools_test
     SOURCES ${CMAKE_CURRENT_LIST_DIR}/editortools_test.cpp ${DESKTOP_TEST_MAIN}
     LIBS    desktopeditors_core

@@ -71,6 +71,7 @@
 #include "OfficeFileFormats.h"
 #include "cproviders.h"
 #include "cbrowserauth.h"
+#include "crecoveryprompt.h"
 #ifndef __OS_WIN_XP
 # include "components/cnotification.h"
 #endif
@@ -1120,6 +1121,12 @@ void CAscApplicationManagerWrapper::handleInputCmd(const std::vector<wstring>& v
         }
 
         if ( open_in_new_window ) {
+            // Unsaved changes left by a crash: ask first, Cancel opens nothing
+            if ( !CRecoveryPrompt::resolve(open_opts, _app.m_pMainWindow && _app.m_pMainWindow->isVisible() ?
+                                                          _app.m_pMainWindow->handle() : nullptr) ) {
+                continue;
+            }
+
             bool isMaximized = false;
             _app.m_private->editorWindowGeometry(_start_rect, isMaximized, open_opts);
             open_opts.panel_size = CWindowBase::expectedContentSize(_start_rect, true);
@@ -1134,6 +1141,15 @@ void CAscApplicationManagerWrapper::handleInputCmd(const std::vector<wstring>& v
                                   Utils::stringifyJson(QJsonObject{{"skiptoparea", TOOLBTN_HEIGHT},{"singlewindow",true}}).toStdWString());
             }
         } else {
+            // Unsaved changes left by a crash: ask first, Cancel opens nothing. Ask before
+            // showing a new main window: one shown but not painted yet is see-through
+            // behind the dialog.
+            QWidget * prompt_parent = _app.m_pMainWindow && _app.m_pMainWindow->isVisible() ?
+                                          _app.m_pMainWindow->handle() : nullptr;
+            if ( !CRecoveryPrompt::resolve(open_opts, prompt_parent) ) {
+                continue;
+            }
+
             if ( !_app.m_pMainWindow ) {
                 _app.m_pMainWindow = _app.prepareMainWindow(_start_rect);
                 _app.m_pMainWindow->show(reg_user.value("maximized", WindowHelper::defaultWindowMaximizeState()).toBool());
