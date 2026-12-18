@@ -901,6 +901,13 @@ bool Utils::defaultSaveFormatEnforced()
     return reg_system.value("EnforceDefaultFormat", false).toBool();
 }
 
+bool Utils::defaultSaveFormatManaged()
+{
+    GET_REGISTRY_SYSTEM(reg_system)
+    return reg_system.value("EnforceDefaultFormat", false).toBool() ||
+                !reg_system.value("DefaultSaveFormat").toString().isEmpty();
+}
+
 QString Utils::defaultSaveFormat()
 {
     /* "ODF" or "OOXML" in any case; anything else counts as not set */
@@ -925,6 +932,22 @@ QString Utils::defaultSaveFormat()
     GET_REGISTRY_SYSTEM(reg_system)
     const QString _system = _format(reg_system);
     return _system.isEmpty() ? APP_DEFAULT_SAVE_FORMAT : _system;
+}
+
+bool Utils::defaultSaveFormatChosen()
+{
+    GET_REGISTRY_USER(reg_user)
+    reg_user.setFallbacksEnabled(false);
+
+    return reg_user.value("FormatOnboardingShown", false).toBool() ||
+                !reg_user.value("DefaultSaveFormat").toString().isEmpty();
+}
+
+void Utils::keepDefaultSaveFormat(const QString& format)
+{
+    GET_REGISTRY_USER(reg_user)
+    reg_user.setValue("DefaultSaveFormat", format);
+    reg_user.setValue("FormatOnboardingShown", true);
 }
 
 void Utils::addToRecent(const std::wstring &path)
