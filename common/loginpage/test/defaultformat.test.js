@@ -3,7 +3,7 @@
 
 // src/panelsettings.js + src/panelrecent.js: the default save format from
 // "settings:init" sets the settings combo and the badges of the new document
-// tiles, and "Apply" sends the choice back unless an administrator locked it.
+// tiles, and "Apply" sends a changed choice back unless an administrator locked it.
 
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { loadScripts } from './load.js';
@@ -74,6 +74,25 @@ describe('the default save format', () => {
         const apply = commands.find(c => c[0] === 'settings:apply');
         expect(JSON.parse(apply[1]).defaultsaveformat).toBe('OOXML');
         expect(badges()).toEqual(['DOCX XLSX PPTX PDF']);
+    });
+
+    it('sends the format only when it changed, so other settings do not store it', () => {
+        // clicks Apply and returns the format it sent, if any
+        const clickApply = () => {
+            commands = [];
+            $('#sett-btn-apply').first().prop('disabled', false).trigger('click');
+            return JSON.parse(commands.find(c => c[0] === 'settings:apply')[1]).defaultsaveformat;
+        };
+
+        settingsInit({format: 'OOXML', locked: false});
+        // Apply for some other setting, the format untouched
+        expect(clickApply()).toBeUndefined();
+
+        $combo().val('ODF').trigger('change');
+        expect(clickApply()).toBe('ODF');
+
+        // ODF is stored now, so applying again has nothing new to send
+        expect(clickApply()).toBeUndefined();
     });
 
     it('disables the combo and sends nothing when the format is locked', () => {

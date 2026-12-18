@@ -485,9 +485,13 @@
                 }
 
                 /* an enforced format is administrator policy: the combo is
-                   disabled, so nothing is sent back for the native shell to store */
-                if ( $optsDefaultSaveFormat && !appSettings.defaultsaveformat.locked ) {
-                    _new_settings.defaultsaveformat = $optsDefaultSaveFormat.val();
+                   disabled, so nothing is sent back for the native shell to store.
+                   an unchanged format isn't sent either: storing it would pin the
+                   user to it and hide a later administrator default */
+                if ( $optsDefaultSaveFormat && !appSettings.defaultsaveformat.locked &&
+                        $optsDefaultSaveFormat.val() != appSettings.defaultsaveformat.format )
+                {
+                    _new_settings.defaultsaveformat = appSettings.defaultsaveformat.format = $optsDefaultSaveFormat.val();
                     $optsDefaultSaveFormat.selectpicker('refresh');
 
                     CommonEvents.fire('defaultformat:changed', [_new_settings.defaultsaveformat]);
