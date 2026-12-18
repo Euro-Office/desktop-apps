@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 l10n.hi = {
     welWelcome: 'ओनलीऑफिस डेस्कटॉप एडिटर में आपका स्वागत है!',
     welDescr: 'दस्तावेज़ों पर ऑफलाइन काम करें या अपने क्लाउड में आपके सूट को कनेक्ट करें: ओनलीऑफिस, ओनक्लाउड, नेक्स्टक्लाउड।',
