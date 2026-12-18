@@ -540,8 +540,8 @@
             return [
                 {
                     id: 'word',
-                    title: utils.Lang.newDoc,
-                    langKey: 'newDoc',
+                    title: utils.Lang.newDocument,
+                    langKey: 'newDocument',
                     formatLabel: {
                         value: isODF ? 'ODT' : 'DOCX',
                         gradientColorStart: '#4298C5',
@@ -552,8 +552,8 @@
                 },
                 {
                     id: 'cell',
-                    title: utils.Lang.newXlsx,
-                    langKey: 'newXlsx',
+                    title: utils.Lang.newSpreadsheet,
+                    langKey: 'newSpreadsheet',
                     formatLabel: {
                         value: isODF ? 'ODS' : 'XLSX',
                         gradientColorStart: '#5BB514',
@@ -564,8 +564,8 @@
                 },
                 {
                     id: 'slide',
-                    title: utils.Lang.newPptx,
-                    langKey: 'newPptx',
+                    title: utils.Lang.newPresentation,
+                    langKey: 'newPresentation',
                     formatLabel: {
                         value: isODF ? 'ODP' : 'PPTX',
                         gradientColorStart: '#F4893A',
