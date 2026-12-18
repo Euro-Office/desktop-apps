@@ -42,7 +42,7 @@
 *   Cloud login with the system browser, for providers with "auth": {"type": ...}
 *   in their config (loginpage/providers/<provider>/config.json).
 *
-*   A method's login(portal) returns {promise, cancel}; the promise resolves with
+*   A method's login(portal, auth) returns {promise, cancel}; the promise resolves with
 *   {login, authorization} (Authorization header value) or rejects with
 *   {status: 'unsupported'|'error'|'canceled', error}. Requests go through
 *   AscSimpleRequest (CEF network stack). The native side (CBrowserAuth in win-linux,
@@ -81,81 +81,115 @@ window.BrowserAuth = (function() {
         return /^https:/i.test(portal) ? url.replace(/^http:/i, 'https:') : url;
     };
 
+    function _origin(url) {
+        const m = /^(https?:\/\/[^\/?#]+)/i.exec(url || '');
+        return m ? m[1].toLowerCase() : undefined;
+    };
+
+    // The browser login both methods share: start a flow on the portal, open
+    // its login page in the system browser, poll until the person decided.
+    //
+    //   start          {url, headers} of the POST that starts the flow;
+    //                  it answers {login, poll: {token, endpoint}}
+    //   pollHeaders    extra headers of the poll requests
+    //   startRejected  status -> 'unsupported'|'error', when the start fails
+    //   sameOrigin     login and poll URLs must have the portal's origin
+    //   declined       poll statuses that end the flow (person declined, flow gone)
+    //   result         poll answer -> {login, authorization}, or undefined if invalid
+    function _browserFlow(portal, opts) {
+        const POLL_INTERVAL = 2000,
+              FLOW_LIFETIME = 20 * 60 * 1000;     // both servers end a flow after 20 minutes
+        let canceled = false, timer;
+
+        const promise = new Promise((resolve, reject) => {
+            _request({
+                url: opts.start.url,
+                method: 'POST',
+                headers: opts.start.headers,
+            }).then(e => {
+                if ( canceled ) return;
+
+                const obj = _json(e.responseText);
+                if ( e.responseStatus != 200 || !obj || !obj.poll || !obj.poll.token ||
+                        !_is_http_url(obj.poll.endpoint) || !_is_http_url(obj.login) )
+                {
+                    reject({status: opts.startRejected(e.responseStatus)});
+                    return;
+                }
+
+                obj.login = _with_portal_scheme(obj.login, portal);
+                obj.poll.endpoint = _with_portal_scheme(obj.poll.endpoint, portal);
+
+                // the credentials are picked up from the portal itself, never
+                // from another host a response might name
+                if ( opts.sameOrigin && (_origin(obj.login) != _origin(portal) || _origin(obj.poll.endpoint) != _origin(portal)) ) {
+                    reject({status: 'error', error: 'foreign host'});
+                    return;
+                }
+
+                window.sdk.execCommand('auth:browser:open', JSON.stringify({url: obj.login}));
+
+                const started = Date.now();
+                const poll = () => {
+                    if ( canceled ) return;
+                    if ( Date.now() - started > FLOW_LIFETIME ) {
+                        reject({status: 'error', error: 'timeout'});
+                        return;
+                    }
+
+                    _request({
+                        url: obj.poll.endpoint,
+                        method: 'POST',
+                        body: 'token=' + encodeURIComponent(obj.poll.token),
+                        headers: Object.assign({'Content-Type': 'application/x-www-form-urlencoded'}, opts.pollHeaders),
+                    }).then(e => {
+                        if ( canceled ) return;
+
+                        if ( opts.declined && opts.declined.includes(e.responseStatus) ) {
+                            reject({status: 'error', error: 'declined'});
+                            return;
+                        }
+
+                        // 404 until the person has decided in the browser
+                        const res = e.responseStatus == 200 && _json(e.responseText);
+                        if ( !res ) {
+                            timer = setTimeout(poll, POLL_INTERVAL);
+                            return;
+                        }
+
+                        const credentials = opts.result(res);
+                        credentials ? resolve(credentials) : reject({status: 'error', error: 'invalid response'});
+                    }, () => {
+                        // network hiccup: keep polling until the flow expires
+                        timer = setTimeout(poll, POLL_INTERVAL);
+                    });
+                };
+                timer = setTimeout(poll, POLL_INTERVAL);
+            }, err => {
+                if ( !canceled ) reject(err);
+            });
+        });
+
+        return {
+            promise: promise,
+            cancel: () => { canceled = true; clearTimeout(timer); },
+        };
+    };
+
     // Nextcloud Login Flow v2: the user grants access in the browser and the
     // app receives an app password
     // https://docs.nextcloud.com/server/latest/developer_manual/client_apis/LoginFlow/
     const loginflow2 = {
         login: function(portal) {
-            const POLL_INTERVAL = 2000,
-                  FLOW_LIFETIME = 20 * 60 * 1000;     // Login Flow v2 tokens expire after 20 minutes
-            let canceled = false, timer;
-
-            const promise = new Promise((resolve, reject) => {
-                _request({
-                    url: portal + '/index.php/login/v2',
-                    method: 'POST',
-                    headers: {'OCS-APIRequest': 'true'},
-                }).then(e => {
-                    if ( canceled ) return;
-
-                    const obj = _json(e.responseText);
-                    if ( e.responseStatus != 200 || !obj || !obj.poll || !obj.poll.token ||
-                            !_is_http_url(obj.poll.endpoint) || !_is_http_url(obj.login) )
-                    {
-                        // server without Login Flow v2
-                        reject({status: 'unsupported'});
-                        return;
-                    }
-
-                    obj.login = _with_portal_scheme(obj.login, portal);
-                    obj.poll.endpoint = _with_portal_scheme(obj.poll.endpoint, portal);
-
-                    window.sdk.execCommand('auth:browser:open', JSON.stringify({url: obj.login}));
-
-                    const started = Date.now();
-                    const poll = () => {
-                        if ( canceled ) return;
-                        if ( Date.now() - started > FLOW_LIFETIME ) {
-                            reject({status: 'error', error: 'timeout'});
-                            return;
-                        }
-
-                        _request({
-                            url: obj.poll.endpoint,
-                            method: 'POST',
-                            body: 'token=' + encodeURIComponent(obj.poll.token),
-                            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-                        }).then(e => {
-                            if ( canceled ) return;
-
-                            // 404 until the user has granted access in the browser
-                            const res = e.responseStatus == 200 && _json(e.responseText);
-                            if ( !res ) {
-                                timer = setTimeout(poll, POLL_INTERVAL);
-                            } else
-                            if ( !res.loginName || !res.appPassword ) {
-                                reject({status: 'error', error: 'invalid response'});
-                            } else {
-                                resolve({
-                                    login: res.loginName,
-                                    authorization: 'Basic ' + btoa(unescape(encodeURIComponent(res.loginName + ':' + res.appPassword))),
-                                });
-                            }
-                        }, () => {
-                            // network hiccup: keep polling until the flow expires
-                            timer = setTimeout(poll, POLL_INTERVAL);
-                        });
-                    };
-                    timer = setTimeout(poll, POLL_INTERVAL);
-                }, err => {
-                    if ( !canceled ) reject(err);
-                });
+            return _browserFlow(portal, {
+                start: {url: portal + '/index.php/login/v2', headers: {'OCS-APIRequest': 'true'}},
+                // server without Login Flow v2
+                startRejected: () => 'unsupported',
+                result: res => res.loginName && res.appPassword ? {
+                    login: res.loginName,
+                    authorization: 'Basic ' + btoa(unescape(encodeURIComponent(res.loginName + ':' + res.appPassword))),
+                } : undefined,
             });
-
-            return {
-                promise: promise,
-                cancel: () => { canceled = true; clearTimeout(timer); },
-            };
         },
 
         revoke: function(portal, authorization) {
@@ -167,8 +201,71 @@ window.BrowserAuth = (function() {
         },
     };
 
+    // a path on the portal from the provider's config, never another host
+    function _portal_path(path) {
+        return typeof path == 'string' && /^\/(?!\/)[^\s\\]*$/.test(path) ? path : undefined;
+    };
+
+    // The same browser flow, with a revocable Bearer token instead of an app
+    // password. The provider's config names the endpoints:
+    //
+    //   "auth": {"type": "bearerflow", "start": "/path/flow", "revoke": "/path/token"}
+    //
+    //   POST {portal}{start}       200 {login, poll: {token, endpoint}};
+    //                              403: the server refuses the flow (an error,
+    //                              no fallback to the in-app login)
+    //   POST {poll.endpoint}       token=…; 404 pending, 410 declined or expired,
+    //                              200 {login, token} once
+    //   DELETE {portal}{revoke}    with the Authorization header, on logout
+    //
+    // Login and poll URLs must have the portal's origin.
+    const bearerflow = {
+        login: function(portal, auth) {
+            const start = _portal_path(auth && auth.start);
+            if ( !start ) {
+                return {promise: Promise.reject({status: 'unsupported'}), cancel: () => {}};
+            }
+
+            return _browserFlow(portal, {
+                start: {url: portal + start, headers: {'Accept': 'application/json'}},
+                pollHeaders: {'Accept': 'application/json'},
+                startRejected: status => status == 403 ? 'error' : 'unsupported',
+                sameOrigin: true,
+                declined: [410],
+                result: res => res.login && typeof res.token == 'string' && res.token ?
+                    {login: res.login, authorization: 'Bearer ' + res.token} : undefined,
+            });
+        },
+
+        revoke: function(portal, authorization, auth) {
+            const path = _portal_path(auth && auth.revoke);
+            if ( !path ) return;
+
+            _request({
+                url: portal + path,
+                method: 'DELETE',
+                headers: {'Accept': 'application/json', 'Authorization': authorization},
+            }).catch(() => {});
+        },
+    };
+
     const methods = {
         loginflow2: loginflow2,
+        bearerflow: bearerflow,
+    };
+
+    // the "auth" config of the provider a revoke is for; older builds send no
+    // provider, then the only provider with that auth type
+    function _auth_config(provider, type) {
+        const portals = window.config && config.portals;
+        if ( !portals || !portals.providers ) return undefined;
+
+        let model = provider ? portals.providers.find(provider) : undefined;
+        if ( !model ) {
+            const list = (portals.checklist || []).filter(p => p.auth && p.auth.type == type);
+            list.length == 1 && (model = list[0]);
+        }
+        return model && model.auth && model.auth.type == type ? model.auth : undefined;
     };
 
     // the native side asks to invalidate the credentials on logout
@@ -176,7 +273,7 @@ window.BrowserAuth = (function() {
         if ( cmd == 'auth:browser:revoke' ) {
             const obj = _json(param);
             if ( obj && methods[obj.type] && methods[obj.type].revoke )
-                methods[obj.type].revoke(obj.portal, obj.authorization);
+                methods[obj.type].revoke(obj.portal, obj.authorization, _auth_config(obj.provider, obj.type));
         }
     });
 
@@ -364,7 +461,7 @@ window.DialogConnect = function(params) {
         _stop_browser_login();
 
         const type = _browser_auth_type(provider);
-        const flow = BrowserAuth.method(type).login(portal);
+        const flow = BrowserAuth.method(type).login(portal, config.portals.providers.find(provider).auth);
         _browser_login = flow;
         _show_browser_login(true);
 
