@@ -168,3 +168,24 @@ describe('parseRecent', () => {
         expect(files[1]).toMatchObject({ fileid: 2, name: 'budget.xlsx', format: 'xlsx', pinned: true, pinid: -2 });
     });
 });
+
+describe('window features', () => {
+    const skipTop = () => document.documentElement.style.getPropertyValue('--window-skip-top');
+
+    it('keeps the title bar height free at the top of the page', () => {
+        utils.fn.applyWindowFeatures('{"skiptoparea":38,"singlewindow":false}');
+        expect(skipTop()).toBe('38px');
+        utils.fn.applyWindowFeatures('{"skiptoparea":0}');
+        expect(skipTop()).toBe('0px');
+    });
+
+    it('keeps the inset for messages without skiptoparea or bad input', () => {
+        utils.fn.applyWindowFeatures('{"skiptoparea":38}');
+        utils.fn.applyWindowFeatures('{"singlewindow":true}');
+        expect(skipTop()).toBe('38px');
+        utils.fn.applyWindowFeatures('not json');
+        expect(skipTop()).toBe('38px');
+        utils.fn.applyWindowFeatures('{"skiptoparea":"x"}');
+        expect(skipTop()).toBe('0px');
+    });
+});

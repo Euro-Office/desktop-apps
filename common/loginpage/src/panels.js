@@ -33,6 +33,11 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 'use strict';
 $(document).ready(function() {
     const _toolmenu_tpl = `
@@ -333,6 +338,9 @@ window.sdk.on('on_native_message', function(cmd, param) {
                 hideAction(panel, hide);
             }
         }
+    } else
+    if (cmd == 'window:features') {
+        utils.fn.applyWindowFeatures(param);
     } else
     if (/app\:ready/.test(cmd)) {
         setLoaderVisible(false);
