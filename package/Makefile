@@ -181,6 +181,7 @@ build : $(LINUX_DEPS)
 	mkdir -p $@/main/opt/$(DESKTOPEDITORS_PREFIX)
 	cp -rft $@/main/opt/$(DESKTOPEDITORS_PREFIX) $(SOURCE_DIR)/desktopeditors/*
 	chmod 755 $@/main/opt/$(DESKTOPEDITORS_PREFIX)/DesktopEditors
+	chmod -R u+rwX,go+rX,go-w $@/main/opt/$(DESKTOPEDITORS_PREFIX)
 	install -m 644 -D $(SOURCE_DIR)/desktopeditors/LICENSES.chromium.html $@/main/usr/share/licenses/$(PACKAGE_NAME)/LICENSES.chromium.html
 
 ifeq ($(PACKAGE_EDITION), commercial)
