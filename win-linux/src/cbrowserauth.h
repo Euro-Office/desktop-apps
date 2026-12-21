@@ -21,7 +21,7 @@
 // Start page commands:
 //   "auth:browser:open"  {url}                                  open the login page
 //   "auth:browser:store" {portal, provider, type, login, authorization}
-// On logout the start page gets "auth:browser:revoke" {portal, type, authorization}
+// On logout the start page gets "auth:browser:revoke" {portal, provider, type, authorization}
 // to invalidate the credentials on the server.
 class CBrowserAuth : public QObject
 {
