@@ -37,3 +37,13 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Render debian/copyright and check licence fields
         run: package/test/licence-metadata.sh
+
+  rpm:
+    # The packaging image is ubuntu:24.04; rpm 4.20 (26.04) moves the build dir the spec reads from
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Install rpmbuild and m4
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm m4
+      - name: Build a stub rpm and check its dependencies and file modes
+        run: package/test/rpm-package.sh
