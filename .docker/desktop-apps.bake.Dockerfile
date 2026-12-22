@@ -78,7 +78,6 @@ FROM core-base AS desktop-linux
     COPY --from=brand-icons /[d]esktop-apps /desktop-apps
     ###
 
-    COPY --from=desktop-common /index.html /desktop-apps/common/loginpage/deploy/index.html
     COPY --from=desktop-common /editors/webext/noconnect.html /desktop-apps/common/loginpage/deploy/noconnect.html
     #COPY gcc_64 /qt5
 
