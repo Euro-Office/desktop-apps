@@ -72,7 +72,9 @@
 - (void)createFileWithNameFromTemplate:(NSString *)name tplpath:(NSString *)path;
 - (void)openFileWithName:(NSString *)name type:(NSInteger)type;
 - (void)openRecentFileWithId:(NSInteger)index;
-- (void)openRecoverFileWithId:(NSInteger)index;
+// attach: open the recovered changes as their original file, so that saving writes there.
+// openedPath: the path the user opened the file by; used when it names the original file.
+- (void)openRecoverFileWithId:(NSInteger)index attach:(BOOL)attach openedPath:(NSString *)openedPath;
 
 - (void)createReporter:(CAscApplicationManager *)manager data:(void *)pData;
 

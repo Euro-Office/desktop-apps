@@ -819,6 +819,125 @@
     }
 }
 
+// Runs an alert as a sheet on the main window, or app-modal while there is no
+// visible window (at launch).
+- (NSModalResponse)runRecoveryAlert:(NSAlert *)alert {
+    NSWindow * window = [NSApp mainWindow];
+    if (window && window.isVisible) {
+        return [alert runModalSheetForWindow:window];
+    }
+    return [alert runModal];
+}
+
+// Opening a local file (Open dialog, Finder, Recent files) that has unsaved
+// changes left by a crash: ask what to do with them before loading it.
+// - Recover: the changes open as the original file, unsaved; saving writes there.
+// - Recover as Copy: the changes open as a new document.
+// - Don't Recover: after a confirmation, the changes are deleted and the file opens.
+// - Cancel: returns NO; nothing opens and the changes are kept.
+// Every choice but Cancel uses up the recovery data, older entries included.
+// On a recover choice, params become an ASCTabActionOpenLocalRecoverFile request.
+- (BOOL)resolveRecoveryForParams:(NSMutableDictionary *)params {
+    ASCTabActionType action = (ASCTabActionType)[params[@"action"] intValue];
+    if (action != ASCTabActionOpenLocalFile && action != ASCTabActionOpenLocalRecentFile) {
+        return YES;
+    }
+
+    NSString * path = params[@"path"];
+    if (![path isKindOfClass:[NSString class]] || path.length < 1) {
+        return YES;
+    }
+
+    BOOL isDirectory = NO;
+    if (![[NSFileManager defaultManager] fileExistsAtPath:path isDirectory:&isDirectory] || isDirectory) {
+        return YES;  // a cloud entry of Recent files, or a missing file
+    }
+
+    // Absolute, but as the user gave it (symlinks kept): the SDK saves to this path
+    path = [[NSURL fileURLWithPath:path] path];
+
+    CAscApplicationManager * appManager = [NSAscApplicationWorker getAppManager];
+    CAscRecoverMatch match = appManager->FindRecoverByPath([path stdwstring]);
+    if (match.Id < 0) {
+        return YES;
+    }
+
+    // The message text is shown in bold, the informative text below it in regular
+    // weight: what the user must not miss goes into the message text.
+    NSString * name = [path lastPathComponent];
+    NSString * message = nil;
+    NSString * info = nil;
+    if (match.ChangedOnDisk) {
+        message = [NSString stringWithFormat:NSLocalizedString(@"“%@” has unsaved changes, and the file has been changed since", nil), name];
+        info = [NSString stringWithFormat:@"%@\n\n%@\n%@",
+                NSLocalizedString(@"The document wasn't closed properly last time. Afterwards the file was changed, possibly in another program.", nil),
+                NSLocalizedString(@"Recover: saving replaces the newer file.", nil),
+                NSLocalizedString(@"Recover as Copy: keeps both.", nil)];
+    } else {
+        message = [NSString stringWithFormat:NSLocalizedString(@"“%@” has unsaved changes", nil), name];
+        info = NSLocalizedString(@"The document wasn't closed properly last time. Do you want to recover your unsaved changes?", nil);
+    }
+    if (match.Count > 1) {
+        info = [NSString stringWithFormat:@"%@\n\n%@", info,
+                NSLocalizedString(@"Older unsaved versions of this document will be deleted.", nil)];
+    }
+
+    for (;;) {
+        NSAlert * alert = [NSAlert new];
+        [alert setAlertStyle:NSAlertStyleWarning];
+        [alert setMessageText:message];
+        [alert setInformativeText:info];
+
+        NSButton * recoverButton = [alert addButtonWithTitle:NSLocalizedString(@"Recover", nil)];
+        NSButton * copyButton = [alert addButtonWithTitle:NSLocalizedString(@"Recover as Copy", nil)];
+        NSButton * discardButton = [alert addButtonWithTitle:NSLocalizedString(@"Don't Recover", nil)];
+        [[alert addButtonWithTitle:NSLocalizedString(@"Cancel", nil)] setKeyEquivalent:@"\e"];
+        discardButton.hasDestructiveAction = YES;
+        // The file changed on disk: Return keeps both versions
+        if (match.ChangedOnDisk) {
+            [recoverButton setKeyEquivalent:@""];
+            [copyButton setKeyEquivalent:@"\r"];
+        }
+
+        NSModalResponse result = [self runRecoveryAlert:alert];
+
+        if (result == NSAlertFirstButtonReturn || result == NSAlertSecondButtonReturn) {
+            // Ids change as older entries are removed: use the one returned.
+            int recoverId = appManager->DiscardRecoversByPath([path stdwstring], true);
+            if (recoverId < 0) {
+                return YES;  // gone meanwhile: just open the file
+            }
+
+            BOOL attach = result == NSAlertFirstButtonReturn;
+            params[@"action"] = @(ASCTabActionOpenLocalRecoverFile);
+            params[@"fileId"] = @(recoverId);
+            params[@"recoverAttach"] = @(attach);
+            // A copy is a new document: not to be taken for the file's own tab
+            params[@"path"] = attach ? path : [NSString stringWithstdwstring:match.Path];
+            return YES;
+        }
+
+        if (result == NSAlertThirdButtonReturn) {
+            NSAlert * confirm = [NSAlert new];
+            [confirm setAlertStyle:NSAlertStyleWarning];
+            [confirm setMessageText:NSLocalizedString(@"Delete the unsaved changes?", nil)];
+            [confirm setInformativeText:[NSString stringWithFormat:NSLocalizedString(@"The unsaved changes to “%@” will be permanently deleted.", nil), name]];
+            NSButton * deleteButton = [confirm addButtonWithTitle:NSLocalizedString(@"Delete", nil)];
+            [[confirm addButtonWithTitle:NSLocalizedString(@"Cancel", nil)] setKeyEquivalent:@"\e"];
+            deleteButton.hasDestructiveAction = YES;
+
+            if ([self runRecoveryAlert:confirm] != NSAlertFirstButtonReturn) {
+                continue;  // back to the choice
+            }
+
+            appManager->DiscardRecoversByPath([path stdwstring], false);
+            return YES;
+        }
+
+        return NO;  // Cancel
+    }
+}
+
 - (BOOL)canOpenFile:(NSString *)path tab:(ASCTabView *)tab {
     BOOL canOpen = NO;
     
@@ -1016,6 +1135,11 @@
             }
         }
         
+        // Unsaved changes left by a crash: ask first, Cancel opens nothing
+        if ( ![self resolveRecoveryForParams:params] ) {
+            return;
+        }
+
         ASCTabActionType action = (ASCTabActionType)[params[@"action"] intValue];
         NSString *title = [NSString stringWithFormat:@"%@...", NSLocalizedString(@"Opening", nil)];
         
@@ -1099,7 +1223,8 @@
                 }
                 case ASCTabActionOpenLocalRecoverFile: {
                     NSInteger docId = [params[@"fileId"] intValue];
-                    [cefView openRecoverFileWithId:docId];
+                    BOOL attach = params[@"recoverAttach"] ? [params[@"recoverAttach"] boolValue] : YES;
+                    [cefView openRecoverFileWithId:docId attach:attach openedPath:params[@"path"]];
                     
                     [[AnalyticsHelper sharedInstance] recordCachedEventWithCategory:ASCAnalyticsCategoryApplication
                                                                              action:@"Open local recover file"

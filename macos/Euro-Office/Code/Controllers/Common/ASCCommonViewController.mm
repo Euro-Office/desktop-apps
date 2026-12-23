@@ -1424,7 +1424,8 @@
             }
             case ASCTabActionOpenLocalRecoverFile: {
                 NSInteger docId = [tab.params[@"fileId"] intValue];
-                [cefView openRecoverFileWithId:docId];
+                BOOL attach = tab.params[@"recoverAttach"] ? [tab.params[@"recoverAttach"] boolValue] : YES;
+                [cefView openRecoverFileWithId:docId attach:attach openedPath:tab.params[@"path"]];
                 
                 [[AnalyticsHelper sharedInstance] recordCachedEventWithCategory:ASCAnalyticsCategoryApplication
                                                                          action:@"Open local recover file"

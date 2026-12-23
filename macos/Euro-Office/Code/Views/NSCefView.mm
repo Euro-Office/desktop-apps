@@ -217,12 +217,13 @@
     }
 }
 
-- (void)openRecoverFileWithId:(NSInteger)index {
+- (void)openRecoverFileWithId:(NSInteger)index attach:(BOOL)attach openedPath:(NSString *)openedPath {
     if (m_pCefView) {
         CCefViewEditor * editorView = dynamic_cast<CCefViewEditor *>(m_pCefView->GetCefView());
-        
+
         if (editorView) {
-            editorView->OpenRecoverFile((int)index);
+            std::wstring path = [openedPath isKindOfClass:[NSString class]] ? [openedPath stdwstring] : std::wstring();
+            editorView->OpenRecoverFile((int)index, attach, path);
         }
     }
 }
