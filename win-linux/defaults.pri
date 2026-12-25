@@ -42,6 +42,7 @@ TRANSLATIONS = ./langs/en.ts \
                 ./langs/lt.ts \
                 ./langs/lv.ts \
                 ./langs/nl.ts \
+                ./langs/nn.ts \
                 ./langs/no.ts \
                 ./langs/pt_PT.ts \
                 ./langs/ro.ts \
