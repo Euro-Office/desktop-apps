@@ -362,6 +362,8 @@ void CLangater::init()
     // the translation that serves the locale, or an empty string when there is none
     auto _find_lang = [=](const QString& locale) {
         QString _l = normalizeLocale(locale);
+        // Norwegian Bokmål is shipped as "no-NO", while systems report it as "nb-NO"
+        if ( _l == "nb" || _l.startsWith("nb-") ) _l = "no-NO";
         bool _exist = _check_lang(getInstance()->m_intf->m_dirs, _l);
         if ( !_exist ) {
             QString lang_part = getLocaleParts(_l, LocaleParts::LanguageAndScript);

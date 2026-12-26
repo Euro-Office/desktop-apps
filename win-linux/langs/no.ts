@@ -5,13 +5,13 @@
   Modified by Euro-Office contributors, see MODIFICATIONS.txt
 -->
 
-<TS version="2.1" language="nn">
+<TS version="2.1" language="nb_NO">
 <context>
     <name>CAscApplicationManagerWrapper</name>
     <message>
         <location filename="../src/cascapplicationmanagerwrapper.cpp" line="1435"/>
         <source>Presenter View</source>
-        <translation>Presentasjonsvisning</translation>
+        <translation>Presentatørvisning</translation>
     </message>
     <message>
         <source>Do you want to close all editor windows?</source>
@@ -32,7 +32,7 @@
     <message>
         <location filename="../src/cascapplicationmanagerwrapper.cpp" line="1988"/>
         <source>You must restart the application for the settings to take effect.</source>
-        <translation>Du må starte programmet på nytt for at innstillingene skal tre i kraft.</translation>
+        <translation>Du må starte programmet på nytt for at innstillingene skal tre i kraft. Vil du starte på nytt nå?</translation>
     </message>
     <message>
         <location filename="../src/cascapplicationmanagerwrapper.cpp" line="2322"/>
@@ -110,7 +110,7 @@
     <message>
         <location filename="../src/platform_linux/cdialogopenssl.cpp" line="229"/>
         <source>Enter certificate path</source>
-        <translation>Angi sertifikatsti</translation>
+        <translation>Skriv inn sertifikatbanen</translation>
     </message>
     <message>
         <location filename="../src/platform_linux/cdialogopenssl.cpp" line="238"/>
@@ -120,17 +120,17 @@
     <message>
         <location filename="../src/platform_linux/cdialogopenssl.cpp" line="244"/>
         <source>Enter certificate password</source>
-        <translation>Angi passord for sertifikatet</translation>
+        <translation>Skriv inn passordet for sertifikatet</translation>
     </message>
     <message>
         <location filename="../src/platform_linux/cdialogopenssl.cpp" line="245"/>
         <source>Wrong certificate password.&lt;br&gt;Please enter again</source>
-        <translation>Feil passord for sertifikatet.&lt;br&gt;Vennligst skriv inn på nytt</translation>
+        <translation>Feil passord for sertifikatet.&lt;br&gt;Skriv det inn på nytt</translation>
     </message>
     <message>
         <location filename="../src/platform_linux/cdialogopenssl.cpp" line="254"/>
         <source>Enter valid private key</source>
-        <translation>Angi en gyldig privatnøkkel</translation>
+        <translation>Angi en gyldig privat nøkkel</translation>
     </message>
     <message>
         <location filename="../src/platform_linux/cdialogopenssl.cpp" line="264"/>
@@ -140,7 +140,7 @@
     <message>
         <location filename="../src/platform_linux/cdialogopenssl.cpp" line="269"/>
         <source>Enter key password</source>
-        <translation>Angi nøkkelpassord</translation>
+        <translation>Skriv inn nøkkelpassordet</translation>
     </message>
 </context>
 <context>
@@ -153,7 +153,7 @@
     <message>
         <location filename="../src/components/cdownloadwidget.cpp" line="178"/>
         <source>Clear</source>
-        <translation>Klar</translation>
+        <translation>Tøm</translation>
     </message>
     <message>
         <location filename="../src/components/cdownloadwidget.cpp" line="259"/>
@@ -169,7 +169,7 @@
     <message>
         <location filename="../src/components/cdownloadwidget.cpp" line="306"/>
         <source>Canceled</source>
-        <translation>Avbrudt</translation>
+        <translation>Avbrutt</translation>
     </message>
     <message>
         <location filename="../src/components/cdownloadwidget.cpp" line="343"/>
@@ -192,7 +192,7 @@
     <message>
         <location filename="../src/ceditortools.cpp" line="538"/>
         <source>Some data will lost.&lt;br&gt;Continue?</source>
-        <translation>Hvis du fortsetter å lagre i dette formatet, vil alle funksjoner bortsett fra teksten gå tapt.&lt;br&gt;Er du sikker på at du vil fortsette?</translation>
+        <translation>Hvis du fortsetter å lagre i dette formatet, går alt unntatt teksten tapt.&lt;br&gt;Er du sikker på at du vil fortsette?</translation>
     </message>
     <message>
         <location filename="../src/windows/ceditorwindow_p.h" line="152"/>
@@ -202,7 +202,7 @@
     <message>
         <location filename="../src/windows/ceditorwindow_p.h" line="576"/>
         <source>Document must be saved to continue.&lt;br&gt;Save the document?</source>
-        <translation>Dokumentet må lagres for å kunne fortsette.&lt;br&gt;Lagre dokumentet?</translation>
+        <translation>Dokumentet må lagres for at du skal kunne fortsette.&lt;br&gt;Vil du lagre dokumentet?</translation>
     </message>
     <message>
         <source>Print Document</source>
@@ -257,7 +257,7 @@
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="75"/>
         <source>RTF File (*.rtf)</source>
-        <translation>Rikt tekstformat-fil (*.rtf)</translation>
+        <translation>Rik tekst-fil (*.rtf)</translation>
     </message>
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="76"/>
@@ -287,7 +287,7 @@
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="81"/>
         <source>MOBI File (*.mobi)</source>
-        <translation>Mobipocket e-bok (*.mobi)</translation>
+        <translation>Mobipocket-e-bok (*.mobi)</translation>
     </message>
     <message>
         <source>OFORM Document (*.oform)</source>
@@ -362,7 +362,7 @@
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="74"/>
         <source>OpenDocument Document template</source>
-        <translation>OpenDocument dokumentmal</translation>
+        <translation>OpenDocument-dokumentmal</translation>
     </message>
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="82"/>
@@ -372,27 +372,27 @@
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="89"/>
         <source>OpenDocument Presentation Template</source>
-        <translation>OpenDocument presentasjonsmal</translation>
+        <translation>OpenDocument-presentasjonsmal</translation>
     </message>
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="95"/>
         <source>Macro-enabled spreadsheet template</source>
-        <translation>Macro-enabled spreadsheet template</translation>
+        <translation>Makroaktivert regnearkmal</translation>
     </message>
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="96"/>
         <source>XLSB File (*.xlsb)</source>
-        <translation>Excel binærfil (*.xlsb)</translation>
+        <translation>Binær Excel-fil (*.xlsb)</translation>
     </message>
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="99"/>
         <source>OpenDocument Spreadsheet Template</source>
-        <translation>OpenDocument regneark-mal</translation>
+        <translation>OpenDocument-regnearkmal</translation>
     </message>
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="100"/>
         <source>CSV File (*.csv)</source>
-        <translation>Kommadelte verdier (*.csv)</translation>
+        <translation>Kommaseparerte verdier (*.csv)</translation>
     </message>
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="102"/>
@@ -407,7 +407,7 @@
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="104"/>
         <source>DJVU File (*.djvu)</source>
-        <translation>Digitalt document (*.djvu)</translation>
+        <translation>Digitalt dokument (*.djvu)</translation>
     </message>
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="105"/>
@@ -427,17 +427,17 @@
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="109"/>
         <source>VSDM File</source>
-        <translation>Visio  makroaktivert tegning</translation>
+        <translation>Makroaktivert Visio-tegning</translation>
     </message>
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="110"/>
         <source>VSSX File</source>
-        <translation>Visio Stencil</translation>
+        <translation>Visio-sjablong</translation>
     </message>
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="111"/>
         <source>VSSM File</source>
-        <translation>Visio makroaktivert sjablong</translation>
+        <translation>Makroaktivert Visio-sjablong</translation>
     </message>
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="112"/>
@@ -447,7 +447,7 @@
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="113"/>
         <source>VSTM File</source>
-        <translation>Visio makroaktivert mal</translation>
+        <translation>Makroaktivert Visio-mal</translation>
     </message>
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="115"/>
@@ -467,7 +467,7 @@
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="214"/>
         <source>%1 already exists.&lt;br&gt;Do you want to replace it?</source>
-        <translation>%1 eksisterer allerede.&lt;br&gt;Vil du erstatte den?</translation>
+        <translation>%1 finnes allerede.&lt;br&gt;Vil du erstatte filen?</translation>
     </message>
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="240"/>
@@ -487,7 +487,7 @@
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="249"/>
         <source>%1 File (*.%2)</source>
-        <translation>%1 fil (*.%2)</translation>
+        <translation>%1-fil (*.%2)</translation>
     </message>
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="259"/>
@@ -495,7 +495,7 @@
         <location filename="../src/components/cfiledialog.cpp" line="386"/>
         <location filename="../src/components/cfiledialog.cpp" line="388"/>
         <source>Text documents</source>
-        <translation>Tekstdokumnter</translation>
+        <translation>Tekstdokumenter</translation>
     </message>
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="265"/>
@@ -514,17 +514,17 @@
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="267"/>
         <source>Visio diagram</source>
-        <translation type="unfinished"></translation>
+        <translation>Visio-diagram</translation>
     </message>
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="321"/>
         <source>Jpeg (*.jpeg *.jpg);;Png (*.png);;Gif (*.gif);;Bmp (*.bmp);;Tiff (*.tiff *.tif);;Heif (*.heif *.heic)</source>
-        <translation type="unfinished"></translation>
+        <translation>Jpeg (*.jpeg *.jpg);;Png (*.png);;Gif (*.gif);;Bmp (*.bmp);;Tiff (*.tiff *.tif);;Heif (*.heif *.heic)</translation>
     </message>
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="333"/>
         <source>Jpeg (*.jpeg *.jpg);;Png (*.png);;Gif (*.gif);;Bmp (*.bmp);;Heif (*.heif *.heic)</source>
-        <translation type="unfinished"></translation>
+        <translation>Jpeg (*.jpeg *.jpg);;Png (*.png);;Gif (*.gif);;Bmp (*.bmp);;Heif (*.heif *.heic)</translation>
     </message>
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="511"/>
@@ -549,7 +549,7 @@
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="268"/>
         <source>Web Page</source>
-        <translation>Nettsted</translation>
+        <translation>Nettside</translation>
     </message>
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="269"/>
@@ -609,7 +609,7 @@
         <location filename="../src/components/cfiledialog.cpp" line="344"/>
         <location filename="../src/components/cfiledialog.cpp" line="353"/>
         <source>Plugin file (*.plugin)</source>
-        <translation>Plugin-modulfil (*.plugin)</translation>
+        <translation>Programtilleggsfil (*.plugin)</translation>
     </message>
     <message>
         <location filename="../src/components/cfiledialog.cpp" line="410"/>
@@ -654,7 +654,7 @@
     <message>
         <location filename="../src/windows/cmainwindow.cpp" line="987"/>
         <source>%1 doesn&apos;t exists!&lt;br&gt;Remove file from the list?</source>
-        <translation>%1 er ikke tilgjengelig. Den kan gis nytt navn, flyttes eller slettes.&lt;br&gt;Vil du fjerne filen fra listen?</translation>
+        <translation>%1 er ikke tilgjengelig. Filen kan ha fått nytt navn eller blitt flyttet eller slettet.&lt;br&gt;Vil du fjerne filen fra listen?</translation>
     </message>
     <message>
         <location filename="../src/windows/cmainwindow.cpp" line="1065"/>
@@ -664,7 +664,7 @@
     <message>
         <location filename="../src/windows/cmainwindow.cpp" line="1229"/>
         <source>Document must be saved to continue.&lt;br&gt;Save the document?</source>
-        <translation>Dokumentet må lagres for å kunne fortsette.&lt;br&gt;Lagre dokumentet?</translation>
+        <translation>Dokumentet må lagres for at du skal kunne fortsette.&lt;br&gt;Vil du lagre dokumentet?</translation>
     </message>
     <message>
         <source>There are no printers available</source>
@@ -686,7 +686,7 @@
     <message>
         <location filename="../src/windows/cmainwindow.cpp" line="1585"/>
         <source>%1 is modified.&lt;br&gt;Do you want to keep changes?</source>
-        <translation>%1 har blit endret.&lt;br&gt;Vil du lagre endringene?</translation>
+        <translation>%1 har blitt endret.&lt;br&gt;Vil du lagre endringene?</translation>
     </message>
 </context>
 <context>
@@ -707,7 +707,7 @@
     <message>
         <location filename="../src/components/cmenu.cpp" line="375"/>
         <source>Close saved</source>
-        <translation>Lukk lagret</translation>
+        <translation>Lukk lagrede</translation>
     </message>
     <message>
         <location filename="../src/components/cmenu.cpp" line="376"/>
@@ -722,12 +722,12 @@
     <message>
         <location filename="../src/components/cmenu.cpp" line="378"/>
         <source>Move to start</source>
-        <translation>Gå til toppen</translation>
+        <translation>Flytt til starten</translation>
     </message>
     <message>
         <location filename="../src/components/cmenu.cpp" line="379"/>
         <source>Move to end</source>
-        <translation>Gå til ende</translation>
+        <translation>Flytt til slutten</translation>
     </message>
     <message>
         <location filename="../src/components/cmenu.cpp" line="380"/>
@@ -798,7 +798,7 @@
     <message>
         <location filename="../src/cupdatemanager.cpp" line="98"/>
         <source>Unable to check update: URL not defined.</source>
-        <translation>Kan ikke sjekke oppdateringer: URL er ikke definert.</translation>
+        <translation>Kan ikke se etter oppdateringer: URL er ikke angitt.</translation>
     </message>
     <message>
         <location filename="../src/cupdatemanager.cpp" line="81"/>
@@ -828,7 +828,7 @@
     <message>
         <location filename="../src/cupdatemanager.cpp" line="96"/>
         <source>To finish updating, restart app</source>
-        <translation>Start appen på nytt for å fullføre oppdateringen</translation>
+        <translation>Start programmet på nytt for å fullføre oppdateringen</translation>
     </message>
     <message>
         <location filename="../src/cupdatemanager.cpp" line="108"/>
@@ -863,12 +863,12 @@
     <message>
         <location filename="../src/cupdatemanager.cpp" line="99"/>
         <source>An error occurred while loading updates: package Url is empty!</source>
-        <translation>Det oppstod en feil under lasting av oppdateringer: pakkens URL er tom!</translation>
+        <translation>Det oppsto en feil under innlasting av oppdateringer: Pakkens URL er tom!</translation>
     </message>
     <message>
         <location filename="../src/cupdatemanager.cpp" line="104"/>
         <source>Update package error: md5 sum does not match the original.</source>
-        <translation>Oppdateringspakkefeil: md5 sum samsvarer ikke med originalen.</translation>
+        <translation>Feil i oppdateringspakken: MD5-summen samsvarer ikke med originalen.</translation>
     </message>
     <message>
         <location filename="../src/cupdatemanager.cpp" line="94"/>
@@ -878,7 +878,7 @@
     <message>
         <location filename="../src/cupdatemanager.cpp" line="91"/>
         <source>Update is available (version %1)</source>
-        <translation>Oppdatering er tilgjengelig (versjon %1)</translation>
+        <translation>En oppdatering er tilgjengelig (versjon %1)</translation>
     </message>
     <message>
         <location filename="../src/cupdatemanager.cpp" line="107"/>
@@ -888,12 +888,12 @@
     <message>
         <location filename="../src/cupdatemanager.cpp" line="89"/>
         <source>Current version is up to date</source>
-        <translation>Nåværende versjon er oppdatert</translation>
+        <translation>Du har den nyeste versjonen</translation>
     </message>
     <message>
         <location filename="../src/cupdatemanager.cpp" line="80"/>
         <source>An error occurred while unpacking the archive</source>
-        <translation>Det oppstod en feil under utpakking av arkivet</translation>
+        <translation>Det oppsto en feil under utpakking av arkivet</translation>
     </message>
     <message>
         <source>Update download failed: out of memory!</source>
@@ -918,17 +918,17 @@
     <message>
         <location filename="../src/cupdatemanager.cpp" line="86"/>
         <source>A service error has occurred!</source>
-        <translation>Det har oppstått en servicefeil!</translation>
+        <translation>Det har oppstått en tjenestefeil!</translation>
     </message>
     <message>
         <location filename="../src/cupdatemanager.cpp" line="88"/>
         <source>Last check performed %1</source>
-        <translation>Siste sjekk ble utført %1</translation>
+        <translation>Sist kontrollert %1</translation>
     </message>
     <message>
         <location filename="../src/cupdatemanager.cpp" line="92"/>
         <source>Service update is available (version %1)</source>
-        <translation>Tjenesteoppdatering er tilgjengelig (versjon %1)</translation>
+        <translation>En tjenesteoppdatering er tilgjengelig (versjon %1)</translation>
     </message>
     <message>
         <location filename="../src/cupdatemanager.cpp" line="95"/>
@@ -938,17 +938,17 @@
     <message>
         <location filename="../src/cupdatemanager.cpp" line="100"/>
         <source>An error occurred while check updates: the Update Service is not installed or is not running!</source>
-        <translation>Det oppstod en feil under sjekk av oppdateringer: oppdateringstjenesten er ikke installert eller kjører ikke!</translation>
+        <translation>Det oppsto en feil under søk etter oppdateringer: Oppdateringstjenesten er ikke installert eller kjører ikke!</translation>
     </message>
     <message>
         <location filename="../src/cupdatemanager.cpp" line="101"/>
         <source>An error occurred while loading updates: the Update Service is not installed or is not running!</source>
-        <translation>Det oppstod en feil under lasting av oppdateringer: oppdateringstjenesten er ikke installert eller kjører ikke!</translation>
+        <translation>Det oppsto en feil under innlasting av oppdateringer: Oppdateringstjenesten er ikke installert eller kjører ikke!</translation>
     </message>
     <message>
         <location filename="../src/cupdatemanager.cpp" line="102"/>
         <source>An error occurred while unzip updates: the Update Service is not installed or is not running!</source>
-        <translation>Det oppstod en feil under utpakking av oppdateringer: oppdateringstjenesten er ikke installert eller kjører ikke!</translation>
+        <translation>Det oppsto en feil under utpakking av oppdateringer: Oppdateringstjenesten er ikke installert eller kjører ikke!</translation>
     </message>
     <message>
         <location filename="../src/cupdatemanager.cpp" line="103"/>
@@ -958,12 +958,12 @@
     <message>
         <location filename="../src/cupdatemanager.cpp" line="889"/>
         <source>The current version does not support installing this update directly. To install updates, you can download the required package from the official website.</source>
-        <translation>Den gjeldende versjonen støtter ikke installasjon av denne oppdateringen direkte. For å installere oppdateringer kan du laste ned den nødvendige pakken fra den offisielle nettsiden.</translation>
+        <translation>Denne versjonen støtter ikke direkte installasjon av oppdateringen. Du kan laste ned pakken du trenger, fra det offisielle nettstedet.</translation>
     </message>
     <message>
         <location filename="../src/cupdatemanager.cpp" line="891"/>
         <source>Update is available</source>
-        <translation>Oppdatering er tilgjengelig</translation>
+        <translation>En oppdatering er tilgjengelig</translation>
     </message>
     <message>
         <location filename="../src/cupdatemanager.cpp" line="894"/>
@@ -984,7 +984,7 @@
     <message>
         <location filename="../src/cupdatemanager.cpp" line="952"/>
         <source>To finish updating, restart the app</source>
-        <translation>Start appen på nytt for å fullføre oppdateringen</translation>
+        <translation>Start programmet på nytt for å fullføre oppdateringen</translation>
     </message>
     <message>
         <location filename="../src/cupdatemanager.cpp" line="888"/>
@@ -994,7 +994,7 @@
     <message>
         <location filename="../src/cupdatemanager.cpp" line="937"/>
         <source>Update is ready to install</source>
-        <translation>Oppdateringen er klar til å installeres</translation>
+        <translation>Oppdateringen er klar til å bli installert</translation>
     </message>
 </context>
 <context>
@@ -1003,12 +1003,12 @@
         <location filename="../src/cascapplicationmanagerwrapper_private.h" line="252"/>
         <location filename="../src/windows/cmainwindow.cpp" line="1042"/>
         <source>%1 doesn&apos;t exists!&lt;br&gt;Remove file from the list?</source>
-        <translation>%1 er ikke tilgjengelig. Den kan gis nytt navn, flyttes eller slettes.&lt;br&gt;Vil du fjerne filen fra listen?</translation>
+        <translation>%1 er ikke tilgjengelig. Filen kan ha fått nytt navn eller blitt flyttet eller slettet.&lt;br&gt;Vil du fjerne filen fra listen?</translation>
     </message>
     <message>
         <location filename="../src/cascapplicationmanagerwrapper_private.h" line="326"/>
         <source>File %1 cannot be opened or doesn&apos;t exists.</source>
-        <translation>Filen %1 kan ikke åpnes eller eksisterer ikke.</translation>
+        <translation>Filen %1 kan ikke åpnes eller finnes ikke.</translation>
     </message>
     <message>
         <location filename="../src/ceditortools.cpp" line="115"/>
@@ -1018,12 +1018,12 @@
     <message>
         <location filename="../src/ceditortools.cpp" line="165"/>
         <source>Print Document</source>
-        <translation>Skriv ut dokumentet</translation>
+        <translation>Skriv ut dokument</translation>
     </message>
     <message>
         <location filename="../src/ceditortools.cpp" line="229"/>
         <source>There are no pages set to print.</source>
-        <translation>Ingen sider er sendt til utskrift.</translation>
+        <translation>Ingen sider er valgt for utskrift.</translation>
     </message>
     <message>
         <location filename="../src/ceditortools.cpp" line="267"/>
@@ -1040,12 +1040,12 @@
         <location filename="../src/ceditortools.cpp" line="406"/>
         <location filename="../src/windows/cmainwindow.cpp" line="951"/>
         <source>Access to file &apos;%1&apos; is denied!</source>
-        <translation>Tilgang til filen %1 er nektet!</translation>
+        <translation>Tilgang til filen «%1» er nektet!</translation>
     </message>
     <message>
         <location filename="../src/casctabdata.cpp" line="220"/>
         <source>Read only</source>
-        <translation>Lesebeskyttet</translation>
+        <translation>Skrivebeskyttet</translation>
     </message>
     <message>
         <location filename="../src/components/cmessage.cpp" line="83"/>
@@ -1067,7 +1067,7 @@
         <location filename="../src/components/cnotification.cpp" line="70"/>
         <location filename="../src/components/cnotification.cpp" line="72"/>
         <source>Later</source>
-        <translation></translation>
+        <translation>Senere</translation>
     </message>
     <message>
         <location filename="../src/components/cmessage.cpp" line="87"/>
@@ -1077,7 +1077,7 @@
     <message>
         <location filename="../src/components/cmessage.cpp" line="88"/>
         <source>Save and Install Now</source>
-        <translation>Lagre og installer nå</translation>
+        <translation>Installer</translation>
     </message>
     <message>
         <location filename="../src/components/cmessage.cpp" line="89"/>
@@ -1092,12 +1092,12 @@
     <message>
         <location filename="../src/cupdatemanager.cpp" line="753"/>
         <source>An error occurred while start install updates: Update Service not found!</source>
-        <translation>Det oppstod en feil under start av installasjonsoppdateringer: Oppdateringstjeneste ble ikke funnet!</translation>
+        <translation>Det oppsto en feil da installasjonen av oppdateringer skulle starte: Fant ikke oppdateringstjenesten!</translation>
     </message>
     <message>
         <location filename="../src/cupdatemanager.cpp" line="763"/>
         <source>An error occurred while start replacing files: Update Service not found!</source>
-        <translation>Det oppstod en feil under start av å erstatte filer: Oppdateringstjeneste ble ikke funnet!</translation>
+        <translation>Det oppsto en feil da utskiftingen av filer skulle starte: Fant ikke oppdateringstjenesten!</translation>
     </message>
     <message>
         <location filename="../src/components/cmessage.cpp" line="75"/>
@@ -1152,7 +1152,7 @@
     <message>
         <location filename="../src/platform_linux/xdgdesktopportal.cpp" line="1165"/>
         <source>An error occurred while opening the portal:&lt;br&gt;%1</source>
-        <translation>Det oppstod en feil under åpning av portalen:&lt;br&gt;%1</translation>
+        <translation>Det oppsto en feil under åpning av portalen:&lt;br&gt;%1</translation>
     </message>
     <message>
         <source>&amp;OK</source>
@@ -1161,7 +1161,7 @@
     <message>
         <location filename="../src/cascapplicationmanagerwrapper.cpp" line="391"/>
         <source>File %1 is already loaded. Replace it?</source>
-        <translation>Filen %1 er allerede lastet. Erstatt den?</translation>
+        <translation>Filen %1 er allerede lastet inn. Vil du erstatte den?</translation>
     </message>
     <message>
         <location filename="../src/components/cdownloadwidget.cpp" line="124"/>
@@ -1181,13 +1181,13 @@
     <message>
         <location filename="../src/platform_linux/gtkprintdialog.cpp" line="517"/>
         <source>The syntaxis for the page range is invalid.&lt;br&gt;Enter one or more page ranges, for example: 1-3,7,11.</source>
-        <translation>Syntaksen for sideområdet er ugyldig.&lt;br&gt;Skriv inn ett eller flere sideintervaller, for eksempel: 1-3,7,11.</translation>
+        <translation>Syntaksen for sideområdet er ugyldig.&lt;br&gt;Skriv inn ett eller flere sideområder, for eksempel: 1-3,7,11.</translation>
     </message>
     <message>
         <location filename="../src/platform_linux/gtkprintdialog.cpp" line="557"/>
         <location filename="../src/platform_win/printdialog.cpp" line="565"/>
         <source>Specified range %1-%2 exceeds document limits: maximum number of pages is %3</source>
-        <translation>Det spesifiserte intervallet %1-%2 overskrider dokumentgrensene: maksimalt antall sider er %3</translation>
+        <translation>Det angitte området %1-%2 går utenfor dokumentet: Høyeste antall sider er %3</translation>
     </message>
     <message>
         <location filename="../src/platform_win/printdialog.cpp" line="523"/>
@@ -1215,17 +1215,17 @@
     <message>
         <location filename="../src/platform_win/association.cpp" line="234"/>
         <source>Do you want to make %1 your default application for extension: %2?</source>
-        <translation>Vil du gjøre %1 til ditt standardprogram for utvidelse: %2?</translation>
+        <translation>Vil du gjøre %1 til standardprogram for filtypen %2?</translation>
     </message>
     <message>
         <location filename="../src/platform_win/association.cpp" line="236"/>
         <source>Do you want to make %1 your default application for all supported extensions?</source>
-        <translation>Vil du gjøre %1 til ditt standardprogram for alle støttede utvidelser?</translation>
+        <translation>Vil du gjøre %1 til standardprogram for alle støttede filtyper?</translation>
     </message>
     <message>
         <location filename="../src/platform_win/association.cpp" line="240"/>
         <source>Set Default App</source>
-        <translation>Angi standardapp</translation>
+        <translation>Angi standardprogram</translation>
     </message>
     <message>
         <location filename="../src/platform_win/association.cpp" line="251"/>
@@ -1236,7 +1236,7 @@
         <location filename="../src/platform_linux/singleapplication.cpp" line="101"/>
         <source>There are unsaved documents</source>
         <comment>SingleApplication</comment>
-        <translation>Det er ulagrede dokumenter</translation>
+        <translation>Det finnes dokumenter som ikke er lagret</translation>
     </message>
     <message>
         <location filename="../src/components/cnotification.cpp" line="71"/>
