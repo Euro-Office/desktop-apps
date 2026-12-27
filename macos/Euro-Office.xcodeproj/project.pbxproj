@@ -22,6 +22,7 @@
 
 /* Begin PBXBuildFile section */
 		1BD986611FC952AE8BBB505D /* ASCFileCloseTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 16BB300CBF2BA60FBD9DBF90 /* ASCFileCloseTests.m */; };
+		4A14A80AF99A65869F231486 /* ASCDetachedTabTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 6740EE359BDA2CBC61E104FA /* ASCDetachedTabTests.m */; };
 		5A0229502CCFBF260011C6EC /* file-fods.icns in Resources */ = {isa = PBXBuildFile; fileRef = 5A02294F2CCFBF260011C6EC /* file-fods.icns */; };
 		5A0229542CCFC01B0011C6EC /* file-dotx.icns in Resources */ = {isa = PBXBuildFile; fileRef = 5A0229532CCFC01B0011C6EC /* file-dotx.icns */; };
 		5A0229582CCFC02B0011C6EC /* file-oxps.icns in Resources */ = {isa = PBXBuildFile; fileRef = 5A0229572CCFC02B0011C6EC /* file-oxps.icns */; };
@@ -187,6 +188,7 @@
 
 /* Begin PBXFileReference section */
 		16BB300CBF2BA60FBD9DBF90 /* ASCFileCloseTests.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = ASCFileCloseTests.m; sourceTree = "<group>"; };
+		6740EE359BDA2CBC61E104FA /* ASCDetachedTabTests.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = ASCDetachedTabTests.m; sourceTree = "<group>"; };
 		308DF3AD762A24ACFD680EAF /* ASCBrowserAuth.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ASCBrowserAuth.h; sourceTree = "<group>"; };
 		5A0229392C4A54600011C6EC /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		5A02293A2C7770DF0011C6EC /* en-GB */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en-GB"; path = "en-GB.lproj/Document-Sign.strings"; sourceTree = "<group>"; };
@@ -787,6 +789,7 @@
 			isa = PBXGroup;
 			children = (
 				16BB300CBF2BA60FBD9DBF90 /* ASCFileCloseTests.m */,
+				6740EE359BDA2CBC61E104FA /* ASCDetachedTabTests.m */,
 			);
 			name = "Euro-OfficeTests";
 			path = "Euro-OfficeTests";
@@ -1748,6 +1751,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1BD986611FC952AE8BBB505D /* ASCFileCloseTests.m in Sources */,
+				4A14A80AF99A65869F231486 /* ASCDetachedTabTests.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
