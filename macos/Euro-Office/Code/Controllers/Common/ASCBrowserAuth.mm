@@ -184,7 +184,7 @@ static NSString * keychainLoad(NSString * portal) {
     NSString * revoke = nil;
     NSString * authorization = account[@"authorization"];
     if (authorization.length) {
-        revoke = [@{@"portal": portal, @"type": account[@"type"] ?: @"", @"authorization": authorization} jsonString];
+        revoke = [@{@"portal": portal, @"provider": account[@"provider"] ?: @"", @"type": account[@"type"] ?: @"", @"authorization": authorization} jsonString];
     }
 
     [self.session removeObjectForKey:portal];
