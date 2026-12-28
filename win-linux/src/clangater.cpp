@@ -289,6 +289,7 @@ private:
         ,{"hu-HU", {"Magyar", "Hungarian"}}
         ,{"hy-AM", {"Հայերեն", "Armenian"}}
         ,{"id-ID", {"Indonesian", "Indonesian"}}
+        ,{"nn-NO", {"Norsk (nynorsk)", "Norwegian (Nynorsk)"}}
         ,{"no-NO", {"Norsk", "Norwegian"}}
         ,{"ro-RO", {"Romanian", "Romanian"}}
         ,{"sl-SI", {"Slovene", "Slovenian"}}

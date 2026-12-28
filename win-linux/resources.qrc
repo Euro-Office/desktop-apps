@@ -227,6 +227,7 @@
         <file alias="lt-LT.qm">langs/lt.qm</file>
         <file alias="lv-LV.qm">langs/lv.qm</file>
         <file alias="nl-NL.qm">langs/nl.qm</file>
+        <file alias="nn-NO.qm">langs/nn.qm</file>
         <file alias="no-NO.qm">langs/no.qm</file>
         <file alias="pl-PL.qm">langs/pl.qm</file>
         <file alias="pt-BR.qm">langs/pt_BR.qm</file>
