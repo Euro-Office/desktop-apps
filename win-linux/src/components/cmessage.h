@@ -33,6 +33,11 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 #ifndef CMESSAGE_H
 #define CMESSAGE_H
 
@@ -54,7 +59,8 @@ enum class MsgBtns {
     mbSkipRemindInstall,
     mbSkipRemindSaveandinstall,
     mbSkipRemindDownload,
-    mbInslaterRestart
+    mbInslaterRestart,
+    mbOoxmlDefOdf
 };
 enum class MsgType {
     MSG_INFO = 0,
@@ -77,7 +83,9 @@ enum MsgRes {
     MODAL_RESULT_DOWNLOAD,
     MODAL_RESULT_INSTALL,
     MODAL_RESULT_INSLATER,
-    MODAL_RESULT_RESTART
+    MODAL_RESULT_RESTART,
+    MODAL_RESULT_OOXML,
+    MODAL_RESULT_ODF
 };
 
 struct CMessageOpts {

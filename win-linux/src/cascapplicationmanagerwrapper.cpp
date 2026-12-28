@@ -1200,6 +1200,44 @@ void CAscApplicationManagerWrapper::handleDeeplinkActions(const std::vector<std:
     }
 }
 
+/* one-time prompt that lets an unmanaged user pick a default save format before
+ * they create their first document. skipped as soon as either an administrator
+ * (system scope) or the user themselves has expressed a preference. */
+static void askForDefaultSaveFormat(QWidget * parent)
+{
+    static bool asked = false;
+    if ( asked || Utils::defaultSaveFormatManaged() || Utils::defaultSaveFormatChosen() )
+        return;
+
+    asked = true;
+
+    const QString msg = QObject::tr(
+        "Choose your default save format<br>"
+        "<b>OOXML (.docx, .xlsx, .pptx)</b><br>"
+        "Best if you frequently exchange files with Microsoft Office users, or your "
+        "organization already standardizes on Microsoft formats.<br>"
+        "<b>ODF (.odt, .ods, .odp)</b><br>"
+        "An open, ISO-standardized format built for long-term archival stability and "
+        "cross-editor portability, while still opening and saving cleanly to Microsoft "
+        "formats whenever you need to.<br><br>"
+        "You can change this anytime in Settings.");
+
+    int res = CMessage::showMessage(parent, msg, MsgType::MSG_BRAND, MsgBtns::mbOoxmlDefOdf);
+
+    /* closing the dialog without choosing still records that it was shown, so
+     * it never reappears, and resolution falls through to the system/compiled-in
+     * default as usual */
+    if ( res == MODAL_RESULT_ODF )
+        Utils::keepDefaultSaveFormat(SAVE_FORMAT_ODF);
+    else
+    if ( res == MODAL_RESULT_OOXML )
+        Utils::keepDefaultSaveFormat(SAVE_FORMAT_OOXML);
+    else {
+        GET_REGISTRY_USER(reg_user)
+        reg_user.setValue("FormatOnboardingShown", true);
+    }
+}
+
 void CAscApplicationManagerWrapper::onDocumentReady(int uid)
 {
 #ifndef __OS_WIN_XP
@@ -1233,6 +1271,12 @@ void CAscApplicationManagerWrapper::onDocumentReady(int uid)
 #ifdef _WIN32
     Association::instance().chekForAssociations(uid);
 #endif
+
+    if (uid < 0) {
+        QTimer::singleShot(50, this, [=]() {
+            askForDefaultSaveFormat(mainWindow() ? mainWindow()->handle() : nullptr);
+        });
+    }
 
     if (uid > -1) {
         if (printData().printerCapabilitiesReady())
