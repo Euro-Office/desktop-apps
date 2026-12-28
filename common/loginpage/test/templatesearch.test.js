@@ -5,7 +5,7 @@
 // whose title contains the text, in any case and of any type.
 
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { loadScripts } from './load.js';
+import { loadScripts, loadLocales } from './load.js';
 
 let $panel;
 
@@ -17,6 +17,7 @@ beforeAll(async () => {
     window.AscDesktopEditor = {GetCryptoMode: () => 0, LocalFileTemplates: () => {}};
     window.matchMedia ||= () => ({matches: false, addEventListener: () => {}});
     globalThis.fetch = vi.fn(async () => ({json: async () => ({data: [], meta: {pagination: {pageCount: 1}}})}));
+    loadLocales();
     loadScripts('vendor/jquery/jquery.min.js', 'src/utils.js', 'src/locale.js', 'src/events.js',
                 'src/sdk.js', 'src/model.js', 'src/base.js', 'src/paneltemplates.js');
     window.sdk = window.AscDesktopEditor;

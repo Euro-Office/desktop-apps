@@ -6,7 +6,7 @@
 // tiles, and "Apply" sends a changed choice back unless an administrator locked it.
 
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { loadScripts } from './load.js';
+import { loadScripts, loadLocales } from './load.js';
 
 let commands = [];
 
@@ -31,6 +31,7 @@ beforeAll(() => {
     };
     window.RendererProcessVariable = {theme: {id: 'theme-light', type: 'light'}};
     window.isSvgIcons = false;
+    loadLocales();
     loadScripts('vendor/jquery/jquery.min.js', 'vendor/bootstrap/dropdown.js',
                 'vendor/bootstrap-select/js/bootstrap-select.js', 'src/utils.js', 'src/locale.js', 'src/events.js',
                 'src/sdk.js', 'src/model.js', 'src/menu.js', 'src/base.js',

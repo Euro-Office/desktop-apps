@@ -47,7 +47,7 @@ module.exports = function(grunt) {
         },
         replace: {
             brand: {
-                src: ['../locale/*.js', '../src/locale.js', '../src/panelrecent.js'],
+                src: ['l10n/*.js', '../src/locale.js', '../src/panelrecent.js'],
                 overwrite: true,
                 replacements: [{
                     from: /__COMPANY_NAME__/g,
@@ -119,7 +119,7 @@ module.exports = function(grunt) {
                 },
                 langs: {
                     files: {
-                        '../deploy/langs.js' : '../locale/*.js'
+                        '../deploy/langs.js' : 'l10n/langs.js'
                     }
                 },
                 core: {
@@ -133,7 +133,7 @@ module.exports = function(grunt) {
                 },
                 noconnect: {
                     files: {
-                        '../deploy/noconnect.js' : ['../noconnect/code.js', '../noconnect/l10n/*.js']
+                        '../deploy/noconnect.js' : ['../noconnect/code.js', 'l10n/noconnect.js']
                     }
                 },
             },
@@ -180,7 +180,7 @@ module.exports = function(grunt) {
                 },
                 noconnect: {
                     files: {
-                        '../deploy/code.min.js' : ['../noconnect/code.js', '../noconnect/l10n/*.js', '../noconnect/init.js']
+                        '../deploy/code.min.js' : ['../noconnect/code.js', 'l10n/noconnect.js', '../noconnect/init.js']
                     }
                 },
             },
@@ -288,10 +288,16 @@ module.exports = function(grunt) {
         grunt.task.run('svg_sprite', 'sprite');
     });
 
+    grunt.registerTask('locales', 'Wrap the JSON translations into scripts', function() {
+        const { localeScript } = require('./locales');
+        grunt.file.write('l10n/langs.js', localeScript('../locale', 'l10n'));
+        grunt.file.write('l10n/noconnect.js', localeScript('../noconnect/l10n', 'l10n.boxNoConnect'));
+    });
+
     doRegisterInitializeAppTask('startpage', 'Desktop start page', 'startpage.json');
 
     grunt.registerTask('deploy-connection-error', ['connection-error', 'terser:noconnect', 'copy', 'htmlmin', /*'svgmin',*/ 'compile-html:noconnect']);
     grunt.registerTask('deploy-desktop-startpage', ['prebuild-svg-sprites', 'desktop-app-extra', 'copy', 'less', 'terser:dialogconnect', 'terser:noconnect',
         'concat', 'clean', 'inline', 'terser:core', 'terser:langs', 'htmlmin', 'compile-html']);
-    grunt.registerTask('default', ['replace:brand','replace:about','init-build-startpage','deploy-desktop-startpage','deploy-connection-error']);
+    grunt.registerTask('default', ['locales', 'replace:brand','replace:about','init-build-startpage','deploy-desktop-startpage','deploy-connection-error']);
 };

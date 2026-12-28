@@ -86,3 +86,14 @@ path = [
 ]
 SPDX-FileCopyrightText = "Euro-Office contributors"
 SPDX-License-Identifier = "AGPL-3.0-only"
+
+# Upstream translations in formats without our in-file notice, changed by us
+[[annotations]]
+path = [
+    "common/loginpage/locale/*.json",
+    "common/loginpage/noconnect/l10n/*.json",
+    "macos/Euro-Office/Base.lproj/Localizable.strings",
+    "macos/Euro-Office/Base.lproj/MoveApplication.strings",
+]
+SPDX-FileCopyrightText = ["Ascensio System SIA", "Euro-Office contributors"]
+SPDX-License-Identifier = "AGPL-3.0-only"
