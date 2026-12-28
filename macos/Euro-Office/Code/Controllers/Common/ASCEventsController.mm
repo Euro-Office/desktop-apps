@@ -411,6 +411,7 @@ public:
 //                                                                                     @"fileType": @(pData->get_FileType()),
                                                                                      @"original": originalFileInfo,
                                                                                      @"supportedFormats" : supportFormats,
+                                                                                     @"isFileChanged" : @(pData->get_IsFileChanged()),
                                                                                      @"viewId"  : [NSString stringWithFormat:@"%d", pData->get_Id()]
                                                                                      }];
                         break;

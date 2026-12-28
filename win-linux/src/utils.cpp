@@ -526,13 +526,13 @@ QString Utils::uniqFileName(const QString& path)
     QFileInfo _info(path);
 
     if ( _info.exists() ) {
-        QString _name = _info.baseName(),
+        QString _name = _info.completeBaseName(),
                 _suffix = _info.suffix();
         QDir _dir = _info.dir();
 
         int _index{0};
         while ( true ) {
-            _info = QFileInfo(_dir, _name + QString::number(++_index) + "." + _suffix);
+            _info = QFileInfo(_dir, _name + " (" + QString::number(++_index) + ")." + _suffix);
 
             if ( !_info.exists() ) return _info.absoluteFilePath();
         }

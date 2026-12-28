@@ -525,6 +525,16 @@ namespace CEditorTools
         return AscEditorType::etUndefined;
     }
 
+    // MODAL_RESULT_SAVECOPY, MODAL_RESULT_OVERWRITE or MODAL_RESULT_CANCEL
+    static auto askAboutChangedFile(QWidget * parent, const QString& name) -> int {
+        CMessageOpts opts;
+        opts.contentText = QCoreApplication::translate("CEditorWindow", "If you overwrite it, those changes will be lost.");
+        return CMessage::showMessage(parent,
+                                     QCoreApplication::translate("CEditorWindow", "\"%1\" was changed by another app.")
+                                         .arg(name.toHtmlEscaped()),
+                                     MsgType::MSG_WARN, MsgBtns::mbSaveCopyDefOverwriteCancel, opts);
+    }
+
     auto processLocalFileSaveAs(const CAscCefMenuEvent * event) -> void {
         CAscLocalSaveFileDialog * pData = static_cast<CAscLocalSaveFileDialog *>(event->m_pData);
 
@@ -545,7 +555,20 @@ namespace CEditorTools
             pSaveData->put_Id(pData->get_Id());
             pSaveData->put_Path(L"");
 
-            if ( dlg.modalSaveAs(_full_path) ) {
+            bool _ask_path = true;
+            if ( pData->get_IsFileChanged() ) {
+                const int res = askAboutChangedFile(_parent, info.fileName());
+                if ( res == MODAL_RESULT_OVERWRITE ) {
+                    // exactly as sent, or it counts as another file
+                    pSaveData->put_Path(pData->get_Path());
+                    pSaveData->put_FileType(pData->get_FileType());
+                }
+
+                _ask_path = res == MODAL_RESULT_SAVECOPY;
+                _full_path = Utils::uniqFileName(_full_path);
+            }
+
+            if ( _ask_path && dlg.modalSaveAs(_full_path) ) {
                 if ( _keep_path )
                     Utils::keepLastPath(LOCAL_PATH_SAVE, QFileInfo(_full_path).absoluteDir().absolutePath());
 

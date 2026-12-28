@@ -756,7 +756,66 @@
     return nil;
 }
 
+- (void)replySaveLocalFile:(NSString *)viewId path:(NSString *)path type:(int)type {
+    NSEditorApi::CAscLocalSaveFileDialog * saveData = new NSEditorApi::CAscLocalSaveFileDialog();
+    saveData->put_Id([viewId intValue]);
+    saveData->put_Path([path stdwstring]);
+    saveData->put_FileType(type);
+    
+    NSEditorApi::CAscMenuEvent* pEvent = new NSEditorApi::CAscMenuEvent(ASC_MENU_EVENT_TYPE_CEF_LOCALFILE_SAVE_PATH);
+    pEvent->m_pData = saveData;
+    
+    [NSAscApplicationWorker getAppManager]->Apply(pEvent);
+}
+
+- (void)askToOverwriteChangedFileWithParams:(NSDictionary *)params {
+    NSString * path = params[@"path"];
+    
+    NSAlert *alert = [[NSAlert alloc] init];
+    [alert addButtonWithTitle:NSLocalizedString(@"Save a Copy", nil)];
+    [alert addButtonWithTitle:NSLocalizedString(@"Overwrite", nil)];
+    [[alert addButtonWithTitle:NSLocalizedString(@"Cancel", nil)] setKeyEquivalent:@"\e"];
+    [alert setMessageText:[NSString stringWithFormat:NSLocalizedString(@"\"%@\" was changed by another app.", nil), [path lastPathComponent]]];
+    [alert setInformativeText:NSLocalizedString(@"If you overwrite it, those changes will be lost.", nil)];
+    [alert setAlertStyle:NSAlertStyleWarning];
+    
+    void (^onAnswer)(NSModalResponse) = ^(NSModalResponse returnCode) {
+        [alert.window orderOut:self];
+        
+        if (returnCode == NSAlertFirstButtonReturn) {
+            NSString * name = [path stringByDeletingPathExtension];
+            NSString * copy = nil;
+            int index = 0;
+            do {
+                copy = [NSString stringWithFormat:@"%@ (%d)", name, ++index];
+            } while ([[NSFileManager defaultManager] fileExistsAtPath:[copy stringByAppendingPathExtension:[path pathExtension]]]);
+            
+            NSMutableDictionary * saveParams = [params mutableCopy];
+            saveParams[@"isFileChanged"] = @(NO);
+            saveParams[@"suggestedName"] = [copy lastPathComponent];
+            [self saveLocalFileWithParams:saveParams];
+        } else if (returnCode == NSAlertSecondButtonReturn) {
+            // exactly as sent, or it counts as another file
+            [self replySaveLocalFile:params[@"viewId"] path:path type:[params[@"original"][@"type"] intValue]];
+        } else {
+            [self replySaveLocalFile:params[@"viewId"] path:@"" type:0];
+        }
+    };
+    
+    // auto-save can ask while the app is in the background and has no main window
+    if ([NSApp mainWindow]) {
+        [alert beginSheetModalForWindow:[NSApp mainWindow] completionHandler:onAnswer];
+    } else {
+        onAnswer([alert runModal]);
+    }
+}
+
 - (void)saveLocalFileWithParams:(NSDictionary *)params {
+    if ([params[@"isFileChanged"] boolValue]) {
+        [self askToOverwriteChangedFileWithParams:params];
+        return;
+    }
+    
     if (params) {
         NSString * path         = params[@"path"];
         NSString * viewId       = params[@"viewId"];
@@ -789,13 +848,10 @@
         
         savePanel.directoryURL = [NSURL fileURLWithPath:[path stringByDeletingLastPathComponent]];
         savePanel.canCreateDirectories = YES;
-        savePanel.nameFieldStringValue = [[path lastPathComponent] stringByDeletingPathExtension];
+        savePanel.nameFieldStringValue = params[@"suggestedName"] ?: [[path lastPathComponent] stringByDeletingPathExtension];
         
         [savePanel beginSheetModalForWindow:[NSApp mainWindow] completionHandler:^(NSInteger result){
             [savePanel orderOut:self];
-            
-            NSEditorApi::CAscLocalSaveFileDialog * saveData = new NSEditorApi::CAscLocalSaveFileDialog();
-            CAscApplicationManager * appManager = [NSAscApplicationWorker getAppManager];
             
             if (result == NSFileHandlingPanelOKButton) {
                 [[NSUserDefaults standardUserDefaults] setObject:[[savePanel directoryURL] path] forKey:ASCUserLastSavePath];
@@ -803,18 +859,10 @@
                 
                 NSString * path = [NSString stringWithFormat:@"%@", [[savePanel URL] path]];
                 
-                saveData->put_Path([path stdwstring]);
-                saveData->put_Id([viewId intValue]);
-                saveData->put_FileType((int)[saveController filterType]);
+                [self replySaveLocalFile:viewId path:path type:(int)[saveController filterType]];
             } else {
-                saveData->put_Id([viewId intValue]);
-                saveData->put_Path(L"");
+                [self replySaveLocalFile:viewId path:@"" type:0];
             }
-            
-            NSEditorApi::CAscMenuEvent* pEvent = new NSEditorApi::CAscMenuEvent(ASC_MENU_EVENT_TYPE_CEF_LOCALFILE_SAVE_PATH);
-            pEvent->m_pData = saveData;
-            
-            appManager->Apply(pEvent);
         }];
     }
 }

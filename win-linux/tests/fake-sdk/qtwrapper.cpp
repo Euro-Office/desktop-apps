@@ -62,6 +62,8 @@ QCefView::~QCefView()
         m_pCefView->OnDestroyWidgetImpl();
 }
 
+bool QCefView::event(QEvent* e) { return QWidget::event(e); }
+void QCefView::OnVirtualKeyboardRequested(bool) {}
 void QCefView::focusInEvent(QFocusEvent* e) { QWidget::focusInEvent(e); }
 void QCefView::focusOutEvent(QFocusEvent* e) { QWidget::focusOutEvent(e); }
 bool QCefView::focusNextPrevChild(bool next) { return QWidget::focusNextPrevChild(next); }
@@ -163,6 +165,8 @@ bool QCefEmbedWindow::eventFilter(QObject* watched, QEvent* event) { return QWin
 
 QCefView_Media::QCefView_Media(QWidget* parent, const QSize& size) : QCefView(parent, size), m_pMediaView(nullptr) {}
 QCefView_Media::~QCefView_Media() {}
+void QCefView_Media::showEvent(QShowEvent* e) { QCefView::showEvent(e); }
+void QCefView_Media::hideEvent(QHideEvent* e) { QCefView::hideEvent(e); }
 void QCefView_Media::OnMediaStart(NSEditorApi::CAscExternalMedia*) {}
 void QCefView_Media::OnMediaEnd(bool) {}
 void QCefView_Media::OnMediaPlayerCommand(NSEditorApi::CAscExternalMediaPlayerCommand*) {}

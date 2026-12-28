@@ -43,6 +43,9 @@ add_definitions(-D_LINUX -DLINUX -D_REENTRANT -DUNICODE -D_UNICODE -D_WAYLAND
 include(${WIN_LINUX_DIR}/desktopeditors.cmake)
 list(REMOVE_ITEM COMMON_SOURCES ${WIN_LINUX_DIR}/src/main.cpp)
 qt6_add_resources(RESOURCES ${WIN_LINUX_DIR}/resources.qrc)
+# Qt's file dialogs: the native ones need a display
+set_source_files_properties(${WIN_LINUX_DIR}/src/prop/utils.cpp PROPERTIES
+    COMPILE_DEFINITIONS FILEDIALOG_DONT_USE_NATIVEDIALOGS)
 
 set(SDK_INCLUDE_DIRS
     ${DESKTOP_SDK_ROOT}/ChromiumBasedEditors/lib/include
