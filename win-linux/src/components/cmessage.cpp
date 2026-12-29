@@ -85,6 +85,8 @@
 #define BTN_TEXT_NO     QObject::tr("No")
 #define BTN_TEXT_OK     QObject::tr("OK")
 #define BTN_TEXT_SKIP   QObject::tr("Skip")
+#define BTN_TEXT_SAVECOPY   QObject::tr("Save a copy")
+#define BTN_TEXT_OVERWRITE  QObject::tr("Overwrite")
 #define BTN_TEXT_BUY    QObject::tr("Buy Now")
 #define BTN_TEXT_ACTIVATE   QObject::tr("Activate")
 #define BTN_TEXT_CONTINUE   QObject::tr("Continue")
@@ -101,6 +103,8 @@
 #define TEXT_NO     toCharPtr(BTN_TEXT_NO)
 #define TEXT_OK     toCharPtr(BTN_TEXT_OK)
 #define TEXT_SKIP   toCharPtr(BTN_TEXT_SKIP)
+#define TEXT_SAVECOPY   toCharPtr(BTN_TEXT_SAVECOPY)
+#define TEXT_OVERWRITE  toCharPtr(BTN_TEXT_OVERWRITE)
 #define TEXT_BUY    toCharPtr(BTN_TEXT_BUY)
 #define TEXT_ACTIVATE   toCharPtr(BTN_TEXT_ACTIVATE)
 #define TEXT_CONTINUE   toCharPtr(BTN_TEXT_CONTINUE)
@@ -419,6 +423,8 @@ void QtMsg::setButtons(std::initializer_list<QString> btns)
             {MODAL_RESULT_NO,     BTN_TEXT_NO},
             {MODAL_RESULT_OK,     BTN_TEXT_OK},
             {MODAL_RESULT_SKIP,   BTN_TEXT_SKIP},
+            {MODAL_RESULT_SAVECOPY,  BTN_TEXT_SAVECOPY},
+            {MODAL_RESULT_OVERWRITE, BTN_TEXT_OVERWRITE},
             {MODAL_RESULT_BUY,    BTN_TEXT_BUY},
             {MODAL_RESULT_ACTIVATE,    BTN_TEXT_ACTIVATE},
             {MODAL_RESULT_CONTINUE,    BTN_TEXT_CONTINUE},
@@ -452,6 +458,7 @@ void QtMsg::setButtons(MsgBtns btns)
     case MsgBtns::mbOkCancel:       setButtons({BTN_TEXT_OK, DEFAULT_BUTTON(BTN_TEXT_CANCEL)}); break;
     case MsgBtns::mbOkDefCancel:    setButtons({DEFAULT_BUTTON(BTN_TEXT_OK), BTN_TEXT_CANCEL}); break;
     case MsgBtns::mbYesDefSkipNo:   setButtons({DEFAULT_BUTTON(BTN_TEXT_YES), BTN_TEXT_SKIP, BTN_TEXT_NO}); break;
+    case MsgBtns::mbSaveCopyDefOverwriteCancel: setButtons({DEFAULT_BUTTON(BTN_TEXT_SAVECOPY), BTN_TEXT_OVERWRITE, BTN_TEXT_CANCEL}); break;
     case MsgBtns::mbBuy:            setButtons({DEFAULT_BUTTON(BTN_TEXT_BUY)}); break;
     case MsgBtns::mbActivateDefContinue:   setButtons({DEFAULT_BUTTON(BTN_TEXT_ACTIVATE), BTN_TEXT_CONTINUE}); break;
     case MsgBtns::mbContinue:       setButtons({DEFAULT_BUTTON(BTN_TEXT_CONTINUE)}); break;
@@ -488,6 +495,8 @@ int QtMsg::showMessage(QWidget *parent,
 #ifdef __linux__
     WindowHelper::CParentDisable oDisabler(parent);
 #endif
+    // Escape and the close button leave it as it is, it must not be the previous dialog's
+    m_modalresult = MODAL_RESULT_CANCEL;
     QtMsg dlg(parent);
     if (AscAppManager::isRtlEnabled()) {
 #ifdef _WIN32
@@ -657,6 +666,13 @@ int showMessage(QWidget *parent, const QString &msg, MsgType msgType, MsgBtns ms
         pButtons[1] = {IDRETRY, TEXT_SKIP};
         pButtons[2] = {IDNO, TEXT_NO};
         break;
+    case MsgBtns::mbSaveCopyDefOverwriteCancel:
+        cButtons = 3;
+        pButtons = new TASKDIALOG_BUTTON[cButtons];
+        pButtons[0] = {IDYES, TEXT_SAVECOPY};
+        pButtons[1] = {IDNO,  TEXT_OVERWRITE};
+        pButtons[2] = {IDCANCEL, TEXT_CANCEL};
+        break;
     case MsgBtns::mbBuy:
         cButtons = 1;
         pButtons = new TASKDIALOG_BUTTON[cButtons];
@@ -716,6 +732,7 @@ int showMessage(QWidget *parent, const QString &msg, MsgType msgType, MsgBtns ms
     case MsgBtns::mbOkCancel:       nDefltBtn = IDCANCEL; break;
     case MsgBtns::mbOkDefCancel:    nDefltBtn = IDOK; break;
     case MsgBtns::mbYesDefSkipNo:   nDefltBtn = IDYES; break;
+    case MsgBtns::mbSaveCopyDefOverwriteCancel: nDefltBtn = IDYES; break;
     case MsgBtns::mbBuy:            nDefltBtn = IDYES; break;
     case MsgBtns::mbActivateDefContinue:   nDefltBtn = IDYES; break;
     case MsgBtns::mbContinue:       nDefltBtn = IDOK; break;
@@ -788,12 +805,14 @@ int showMessage(QWidget *parent, const QString &msg, MsgType msgType, MsgBtns ms
     int result = MODAL_RESULT_CANCEL;
     switch (msgboxID) {
     case IDYES: result = (msgBtns == MsgBtns::mbBuy) ? MODAL_RESULT_BUY :
+                         (msgBtns == MsgBtns::mbSaveCopyDefOverwriteCancel) ? MODAL_RESULT_SAVECOPY :
                          (msgBtns == MsgBtns::mbActivateDefContinue) ? MODAL_RESULT_ACTIVATE :
                          (msgBtns == MsgBtns::mbSkipRemindInstall || msgBtns == MsgBtns::mbSkipRemindSaveandinstall) ? MODAL_RESULT_INSTALL :
                          (msgBtns == MsgBtns::mbSkipRemindDownload) ? MODAL_RESULT_DOWNLOAD :
                          (msgBtns == MsgBtns::mbInslaterRestart) ? MODAL_RESULT_INSLATER : MODAL_RESULT_YES;
         break;
     case IDNO:  result = (msgBtns == MsgBtns::mbActivateDefContinue) ? MODAL_RESULT_CONTINUE :
+                         (msgBtns == MsgBtns::mbSaveCopyDefOverwriteCancel) ? MODAL_RESULT_OVERWRITE :
                          (msgBtns == MsgBtns::mbSkipRemindInstall || msgBtns == MsgBtns::mbSkipRemindSaveandinstall
                              || msgBtns == MsgBtns::mbSkipRemindDownload) ? MODAL_RESULT_REMIND :
                          (msgBtns == MsgBtns::mbInslaterRestart) ? MODAL_RESULT_RESTART : MODAL_RESULT_NO;
@@ -930,6 +949,11 @@ int showMessage(QWidget *parent, const QString &msg, MsgType msgType, MsgBtns ms
         AddButton(TEXT_SKIP, GTK_RESPONSE_REJECT);
         AddButton(TEXT_NO, GTK_RESPONSE_NO);
         break;
+    case MsgBtns::mbSaveCopyDefOverwriteCancel:
+        AddButton(TEXT_SAVECOPY, GTK_RESPONSE_YES);
+        AddButton(TEXT_OVERWRITE, GTK_RESPONSE_NO);
+        AddButton(TEXT_CANCEL, GTK_RESPONSE_CANCEL);
+        break;
     case MsgBtns::mbBuy:
         AddButton(TEXT_BUY, GTK_RESPONSE_YES);
         break;
@@ -972,6 +996,7 @@ int showMessage(QWidget *parent, const QString &msg, MsgType msgType, MsgBtns ms
     case MsgBtns::mbOkCancel: GrabFocus(GTK_RESPONSE_CANCEL); break;
     case MsgBtns::mbOkDefCancel: GrabFocus(GTK_RESPONSE_OK); break;
     case MsgBtns::mbYesDefSkipNo: GrabFocus(GTK_RESPONSE_YES); break;
+    case MsgBtns::mbSaveCopyDefOverwriteCancel: GrabFocus(GTK_RESPONSE_YES); break;
     case MsgBtns::mbBuy: GrabFocus(GTK_RESPONSE_YES); break;
     case MsgBtns::mbActivateDefContinue: GrabFocus(GTK_RESPONSE_YES); break;
     case MsgBtns::mbContinue: GrabFocus(GTK_RESPONSE_OK); break;
@@ -986,12 +1011,14 @@ int showMessage(QWidget *parent, const QString &msg, MsgType msgType, MsgBtns ms
     int result = MODAL_RESULT_CANCEL;
     switch (msgboxID) {
     case GTK_RESPONSE_YES: result = (msgBtns == MsgBtns::mbBuy) ? MODAL_RESULT_BUY :
+                                    (msgBtns == MsgBtns::mbSaveCopyDefOverwriteCancel) ? MODAL_RESULT_SAVECOPY :
                                     (msgBtns == MsgBtns::mbActivateDefContinue) ? MODAL_RESULT_ACTIVATE :
                                     (msgBtns == MsgBtns::mbSkipRemindInstall || msgBtns == MsgBtns::mbSkipRemindSaveandinstall) ? MODAL_RESULT_INSTALL :
                                     (msgBtns == MsgBtns::mbSkipRemindDownload) ? MODAL_RESULT_DOWNLOAD :
                                     (msgBtns == MsgBtns::mbInslaterRestart) ? MODAL_RESULT_INSLATER : MODAL_RESULT_YES;
         break;
     case GTK_RESPONSE_NO:  result = (msgBtns == MsgBtns::mbActivateDefContinue) ? MODAL_RESULT_CONTINUE :
+                                    (msgBtns == MsgBtns::mbSaveCopyDefOverwriteCancel) ? MODAL_RESULT_OVERWRITE :
                                     (msgBtns == MsgBtns::mbSkipRemindInstall || msgBtns == MsgBtns::mbSkipRemindSaveandinstall
                                         || msgBtns == MsgBtns::mbSkipRemindDownload) ? MODAL_RESULT_REMIND :
                                     (msgBtns == MsgBtns::mbInslaterRestart) ? MODAL_RESULT_RESTART : MODAL_RESULT_NO;
@@ -1033,9 +1060,10 @@ int CMessage::showMessage(QWidget *parent,
         return WinMsg::showMessage(parent, msg, msgType, msgBtns, opts);
 # endif
 #else
-        // On Wayland, use Qt dialogs to avoid GTK falling back to Xwayland
-        // (which causes wrong scaling and misaligned click areas).
-        if (QGuiApplication::platformName() != "wayland") {
+        // GTK dialogs only on X11: on Wayland GTK would fall back to Xwayland
+        // (which causes wrong scaling and misaligned click areas), and without
+        // a display (tests) it can't show any.
+        if (QGuiApplication::platformName() == "xcb") {
             WindowHelper::CParentDisable oDisabler(parent);
             return GtkMsg::showMessage(parent, msg, msgType, msgBtns, opts);
         }

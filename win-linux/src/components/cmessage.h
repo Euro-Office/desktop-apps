@@ -33,6 +33,11 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Modified by Euro-Office contributors, see MODIFICATIONS.txt
+ */
+
 #ifndef CMESSAGE_H
 #define CMESSAGE_H
 
@@ -48,6 +53,7 @@ enum class MsgBtns {
     mbOkCancel,
     mbOkDefCancel,
     mbYesDefSkipNo,
+    mbSaveCopyDefOverwriteCancel,
     mbBuy,
     mbActivateDefContinue,
     mbContinue,
@@ -69,6 +75,8 @@ enum MsgRes {
     MODAL_RESULT_NO,
     MODAL_RESULT_OK,
     MODAL_RESULT_SKIP,
+    MODAL_RESULT_SAVECOPY,
+    MODAL_RESULT_OVERWRITE,
     MODAL_RESULT_BUY,
     MODAL_RESULT_ACTIVATE,
     MODAL_RESULT_CONTINUE,

@@ -96,10 +96,20 @@ TEST(UtilsUniqFileName, AppendsTheFirstFreeNumber)
     QTemporaryDir dir;
     ASSERT_TRUE(dir.isValid());
     ASSERT_TRUE(touch(dir.filePath("doc.docx")));
-    ASSERT_TRUE(touch(dir.filePath("doc1.docx")));
+    ASSERT_TRUE(touch(dir.filePath("doc (1).docx")));
 
     EXPECT_EQ(Utils::uniqFileName(dir.filePath("doc.docx")),
-              QDir(dir.path()).absoluteFilePath("doc2.docx"));
+              QDir(dir.path()).absoluteFilePath("doc (2).docx"));
+}
+
+TEST(UtilsUniqFileName, KeepsDotsInTheName)
+{
+    QTemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+    ASSERT_TRUE(touch(dir.filePath("report.v2.docx")));
+
+    EXPECT_EQ(Utils::uniqFileName(dir.filePath("report.v2.docx")),
+              QDir(dir.path()).absoluteFilePath("report.v2 (1).docx"));
 }
 
 TEST(Scaling, FactorAndScalingConvertBothWays)
