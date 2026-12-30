@@ -288,13 +288,13 @@
                                         <div class='settings-field' style='display:none;'>
                                             <section class='switch-labeled hbox' id='sett-box-gpu-mode'>
                                                 <input type="checkbox" class="checkbox" id="sett-gpu-mode">
-                                                <label for="sett-gpu-mode" class='sett__caption' l10n>${_lang.settGpuUseMode} *</label>
+                                                <label for="sett-gpu-mode" class='sett__caption'><span l10n>${_lang.settGpuUseMode}</span> *</label>
                                             </section>
                                         </div>
                                         <div class='settings-field' style='display:none;'>
                                             <section class='switch-labeled hbox' id='sett-box-use-ai'>
                                                 <input type="checkbox" class="checkbox" id="sett-use-ai">
-                                                <label for="sett-use-ai" class='sett__caption' l10n>${_lang.settUseAI} *</label>
+                                                <label for="sett-use-ai" class='sett__caption'><span l10n>${_lang.settUseAI}</span> *</label>
                                             </section>
                                         </div>
                                         <!-- temporary elements section -->
