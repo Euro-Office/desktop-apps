@@ -135,6 +135,9 @@
                             </span>
                         </td>`;
 
+            if ( !!info.customicon ) {
+                _row = _row.replace(/<svg.+<\/svg>/, `<img class='icon' src='${info.customicon}'></img>`);
+            } else
             if ( !!info.themeicons ) {
                 const icon_el = `<img class='icon icon__light' src='${info.themeicons.light}'></img>
                                     <img class='icon icon__dark' src='${info.themeicons.dark}'></img>`;
@@ -336,6 +339,10 @@
                             // this.view.$sidebarPortalList.find('#' + model.uid)[model.logged?'addClass':'removeClass']('logged');
                         }
                         else
+                        if ( value.icon ) {
+                            $('#' + model.uid + ' .icon-box', this.view.$sidebarPortalList)
+                                .html(`<img class='icon' src='${model.icon}'></img>`);
+                        } else
                         if ( value.user ) {
                             let el = this.view.$sidebarPortalList.find('#' + model.uid);
                             el.html(
@@ -344,6 +351,7 @@
                                     iconid: _create_icon_id(model.provider),
                                     iconsrc: _get_icon_scr(model.provider),
                                     themeicons: _get_theme_icons(model.provider),
+                                    customicon: model.icon,
                                     user: model.user,
                                     email: model.email}, true)));
                         } else
@@ -361,6 +369,7 @@
                         iconid: _create_icon_id(model.provider),
                         iconsrc: _get_icon_scr(model.provider),
                         themeicons: _get_theme_icons(model.provider),
+                        customicon: model.icon,
                         user: model.user,
                         email: model.email,
                         elid: model.uid
@@ -463,10 +472,21 @@
 
             let obj = JSON.parse(info);
             if ( obj && !!obj.displayName ) {
+                const icon = utils.fn.portalIcon(obj.icon);
                 var model = collection.find('name', utils.skipUrlProtocol(obj.domain));
                 if ( model ) {
                     !obj.email && (obj.email = '');
                     if ( model.email == obj.email ) {
+                        if ( icon && model.get('icon') != icon ) {
+                            model.set('icon', icon);
+
+                            let _m = PortalsStore.get({portal:model.path});
+                            if ( !!_m ) {
+                                _m['icon'] = icon;
+                                PortalsStore.keep(_m);
+                            }
+                        }
+
                         if ( !model.get('logged') ) {
                             model.set('logged', true);
                             if (model.provider != 'onlyoffice')
@@ -478,7 +498,8 @@
                                     portal: model.path,
                                     provider: model.provider,
                                     user: model.user,
-                                    email: model.email
+                                    email: model.email,
+                                    icon: model.icon
                                 });
                             }
 
@@ -516,6 +537,7 @@
                     user: obj.displayName,
                     email: obj.email
                 };
+                icon && (info.icon = icon);
 
                 info.portal.endsWith('/') &&
                         (info.portal = info.portal.slice(0,-1));
