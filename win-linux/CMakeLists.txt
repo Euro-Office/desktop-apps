@@ -39,10 +39,6 @@ if(UNIX)
     add_definitions(-DLINUX -D_LINUX -D_WAYLAND)
 endif()
 
-if(NOT TARGET hunspell_wrapper)
-    add_subdirectory(${CORE_ROOT_DIR}/Common/3dParty/hunspell/qt hunspell_wrapper)
-endif()
-
 if(NOT TARGET PdfFile)
     add_subdirectory(${CORE_ROOT_DIR}/PdfFile PdfFile)
 endif()
@@ -299,7 +295,6 @@ function(desktopeditors_add_dependencies target scope)
         -Wl,--end-group
 
         # --- System Essentials ---
-        hunspell_wrapper
         ooxmlsignature
     )
 
