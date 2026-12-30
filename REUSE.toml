@@ -86,3 +86,9 @@ path = [
 ]
 SPDX-FileCopyrightText = "Euro-Office contributors"
 SPDX-License-Identifier = "AGPL-3.0-only"
+
+# Kibi Connect logo: trademark of Weslink GmbH, used to name the provider
+[[annotations]]
+path = "common/loginpage/providers/kibi/assets/**"
+SPDX-FileCopyrightText = "2026 Weslink GmbH"
+SPDX-License-Identifier = "LicenseRef-Weslink-Trademark"

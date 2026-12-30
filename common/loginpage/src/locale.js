@@ -82,6 +82,7 @@ l10n.en = {
     btnCancelLogin: 'Cancel',
     errBrowserLogin: 'The login could not be completed. Please try again.',
     errBrowserLoginTimeout: 'The login timed out. Please try again.',
+    errBrowserLoginRefused: 'This cloud does not allow signing in from the desktop app. Please ask its administrator.',
     errLoginEmail: 'Check the email address',
     errLoginServer: 'Incorrect server response during login',
     errLoginAuth: 'Error on user information query',
