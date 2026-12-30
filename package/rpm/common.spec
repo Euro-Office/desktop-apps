@@ -50,6 +50,9 @@ OPT_DIR=%{buildroot}/opt
 mkdir -p %{buildroot}
 cp -rt %{buildroot}/ $BUILD_DIR/main/*
 echo "package = rpm" > $OPT_DIR/%{_desktopeditors_prefix}/converter/package.config
+# Qt's prebuilt arm64 FFmpeg wants libbz2 by its Debian name, rpm distros call
+# it libbz2.so.1. The launcher has this directory in LD_LIBRARY_PATH.
+ln -s /usr/lib64/libbz2.so.1 $OPT_DIR/%{_desktopeditors_prefix}/libbz2.so.1.0
 
 %if "%{_company_name}" == "euro-office"
 ln -srf $BIN_DIR/%{_desktopeditors_exec} $BIN_DIR/desktopeditors
